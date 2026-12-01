@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you reference this observatory or monograph, please cite it using the metadata below."
+title: "Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation Without Synthetic Infinities"
+type: software
+authors:
+  - family-names: "Karadavut"
+    given-names: "Zuhal"
+    orcid: "https://orcid.org/0009-0008-0228-3282"
+    website: "https://zuhalsicimkaradavut.com"
+repository-code: "https://github.com/Scientia-finita/Scientia-finita.github.io"
+url: "https://scientia-finita.github.io"
+license: "MIT"
+version: "1.0.0"
+date-released: "2026-12-01"
+keywords:
+  - constructive-physics
+  - reversible-cellular-automata
+  - lean4
+  - floating-point-precision
+  - dimensional-analysis
+  - statistical-power
+  - webgpu

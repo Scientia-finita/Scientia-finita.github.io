@@ -1,0 +1,39 @@
+{
+  "name": "scientia-finita-observatory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive WebGPU Observatory and Constructive Physics Monograph for Scientia Finita by Zuhal Karadavut",
+  "author": "Zuhal Karadavut <https://zuhalsicimkaradavut.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Scientia-finita/Scientia-finita.github.io.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.12.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@webgpu/types": "^0.1.54",
+    "eslint": "^9.18.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.22.0",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
