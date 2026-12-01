@@ -89,12 +89,20 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
     const gpuRaw = JSON.parse(
       readFileSync(resolve(projectRoot, 'public/artifacts/rtx3050_gpu_profile.json'), 'utf8'),
     );
+    const l4Raw = JSON.parse(
+      readFileSync(resolve(projectRoot, 'public/artifacts/l4_24gb_gpu_profile.json'), 'utf8'),
+    );
+    const t4Raw = JSON.parse(
+      readFileSync(resolve(projectRoot, 'public/artifacts/t4_16gb_gpu_profile.json'), 'utf8'),
+    );
     const gateRaw = JSON.parse(
       readFileSync(resolve(projectRoot, 'public/artifacts/discovery_run.json'), 'utf8'),
     );
 
     expect(automataRaw.provenance.payload_sha256).toBe(ARTIFACT_HASHES.automata);
     expect(gpuRaw.provenance.payload_sha256).toBe(ARTIFACT_HASHES.physics);
+    expect(l4Raw.provenance.payload_sha256).toBe(ARTIFACT_HASHES.l4Gpu);
+    expect(t4Raw.provenance.payload_sha256).toBe(ARTIFACT_HASHES.t4Gpu);
     expect(gateRaw.provenance.payload_sha256).toBe(ARTIFACT_HASHES.gate);
 
     expect(Number(automataRaw.payload.elementary_swar_benchmark.rule30_swar_gcells_per_sec.toFixed(2))).toBe(
@@ -131,6 +139,28 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
       EVIDENCE_REGISTRY.gpuShiftedMs.numericValue,
     );
     expect(Number(gpuRaw.payload.fp64_elapsed_ms.toFixed(2))).toBe(EVIDENCE_REGISTRY.gpuFp64Ms.numericValue);
+
+    expect(Number(l4Raw.payload.stencil_1024.shifted_fp32_gsites_per_sec.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Stencil1kGsites.numericValue,
+    );
+    expect(Number(l4Raw.payload.stencil_1024.shifted_fp32_speedup_over_fp64.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Stencil1kSpeedup.numericValue,
+    );
+    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.median_us.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Int470bUs.numericValue,
+    );
+    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.effective_bw_gb_s.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Int470bBw.numericValue,
+    );
+    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.speedup_over_fp16_mm.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Int470bSpeedup.numericValue,
+    );
+    expect(Number(t4Raw.payload.int4_vs_fp16_gemv_roofline[2].fp16_cublas_mm.effective_bw_gb_s.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.t4Fp1670bBw.numericValue,
+    );
+    expect(Number(t4Raw.payload.implicit_cg_1024.defect_correction_speedup_over_fp64.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.t4CgSpeedup.numericValue,
+    );
 
     expect(gateRaw.payload.runtime_certified_guard.untrusted_outputs_returned).toBe(
       EVIDENCE_REGISTRY.gateUntrustedEscapes.numericValue,
@@ -220,6 +250,10 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
       '1.90x',
       '149.63',
       '284.33',
+      '497.15',
+      '251.14',
+      '3.69x',
+      '257.19',
       '1,034',
       '85',
       '33',

@@ -159,7 +159,7 @@ rounds \emph{identically} back to $288.0$. Because $10^{-5}\text{ K} < 1.5259 \t
 
 Notice that the linear heat and wave operators $\partial_t T = \alpha \nabla^2 T$ and $\partial_{tt} T = c^2 \nabla^2 T$ depend only on \emph{differences} between neighboring temperatures: $(T_{i+1} - T_i) = (u_{i+1} - u_i)$ where $u = T - T_0$. Storing the ambient datum $T_0 = 288\text{ K}$ once as an exact constant and evolving $u(x, y, t)$ in \texttt{float32} moves the working origin to $0.0$, where $\operatorname{ulp}_{\text{f32}}(10^{-5}) = 2^{-40}\text{ K} \approx 9.09 \times 10^{-13}\text{ K}$. All 24 mantissa bits now resolve the physical wave instead of repeating the digits ``288'' millions of times across VRAM.
 
-Table~\ref{tab:gpu-precision} reports the hardware measurement on an NVIDIA GeForce RTX 3050 Laptop GPU (\texttt{sm\_86}, CUDA \textbf{13.0}) over a $\mathbf{1024 \times 1024}$ 2D thermal grid evolved for \textbf{200} time steps. Shifted \texttt{float32} achieves \textbf{1e-6} relative $L_2$ error against a \texttt{float64} reference while running \textbf{1.90x} faster (\textbf{149.63 ms} versus \textbf{284.33 ms}).
+Table~\ref{tab:gpu-precision} reports the baseline measurement on an NVIDIA GeForce RTX 3050 Laptop GPU (\texttt{sm\_86}, CUDA \textbf{13.0}) over a $\mathbf{1024 \times 1024}$ 2D thermal grid evolved for \textbf{200} time steps: shifted \texttt{float32} achieves \textbf{1e-6} relative $L_2$ error while running \textbf{1.90x} faster (\textbf{149.63 ms} versus \textbf{284.33 ms}). Extending the identical benchmark to datacenter NVIDIA L4 (\textbf{24 GB} Ada \texttt{sm\_89}, \textbf{48 MB} L2 cache) and Tesla T4 (\textbf{16 GB} Turing \texttt{sm\_75}) confirms the architectural law across three GPU generations: shifted \texttt{float32} hits \textbf{8.33 Gsites/s} (\textbf{2.47x} over \texttt{fp64}) inside L4's L2 cache, 1-sweep mixed-precision Conjugate Gradient reaches \textbf{2.37e-11} relative error (\textbf{1.76x} speedup on T4), and cold-L2 fused \texttt{int4} \texttt{tinygemm} executes the $\mathbf{28{,}672 \times 8{,}192}$ Llama-\textbf{70}B FFN gate in \textbf{497.15} $\mu$s (\textbf{251.14 GB/s}, \textbf{3.69x} faster than \texttt{fp16} cuBLAS on L4; \textbf{257.19 GB/s} \texttt{fp16} on T4).
 
 \begin{table}[ht]
 \centering
@@ -307,6 +307,9 @@ theorem certified_fallback_zero_untrusted {X Y : Type}
 \addlinespace[0.25em]
 \texttt{Scientia-finita/physics} & NVIDIA RTX 3050 Laptop (\texttt{sm\_86}, CUDA 13.0) & \texttt{db013991b208a7279609b5f91b8f456f} \\
  & $1024 \times 1024$ thermal grid at $288\text{ K}$ & \texttt{04d15b6d4b3ec8288e01b7b7414942a3} \\
+\addlinespace[0.2em]
+\texttt{Scientia-finita/physics} & Datacenter NVIDIA L4 24GB (\texttt{sm\_89}) \& T4 16GB (\texttt{sm\_75}) & \texttt{78e94ab0f6371d623fc3db0aea61daee} \\
+ & $4096^2$ stencils, $1024^2$ CG, $28{,}672\times 8{,}192$ \texttt{int4} & \texttt{8859f676b6f33cddf9d8eee4a85afa10} \\
 \addlinespace[0.25em]
 \texttt{Scientia-finita/gate} & Rational $\mathbb{Q}$ RREF, Tango score CI, & \texttt{b98704a2be5e731d698ed37a254dde8d} \\
 \texttt{Scientia-finita/proofs} & \texttt{Lean 4 v4.36.0} (55 theorems, 0 \texttt{sorry}) & \texttt{819d4727b2d6e173a179af24a1ba61eb} \\
