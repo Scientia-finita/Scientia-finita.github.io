@@ -110,7 +110,7 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
 
     ctxN.putImageData(imgN, 0, 0);
     ctxS.putImageData(imgS, 0, 0);
-  }, []);
+  }, [getSim]);
 
   useEffect(() => {
     let rafId = 0;

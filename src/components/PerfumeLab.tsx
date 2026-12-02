@@ -104,7 +104,7 @@ export function PerfumeLab({ locale, copy, engine }: PerfumeLabProps) {
       }
     }
     ctx.putImageData(img, 0, 0);
-  }, []);
+  }, [getSim]);
 
   useEffect(() => {
     drawCanvas();
