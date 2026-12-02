@@ -385,7 +385,7 @@ function buildCopy(locale: Locale): ObservatoryCopy {
         provenanceTitle: 'Cryptographic Provenance & Reproducibility',
         provenanceIntro:
           'Zero third-party trackers, zero external font CDNs, and zero unverified claims. Inspect the raw benchmark JSON payloads and source repositories directly:',
-        authorLine: `Authored by ${AUTHOR.name} (${AUTHOR.githubHandle}, ORCID ${AUTHOR.orcid}) for ${AUTHOR.organization}.`,
+        authorLine: `Authored by ${AUTHOR.name} (${AUTHOR.githubHandle}, ORCID ${AUTHOR.orcid}) and ${AUTHOR.coauthorName} (${AUTHOR.coauthorGithubHandle}) for ${AUTHOR.organization}.`,
         licenseNote: 'Code licensed under MIT; self-hosted Source Serif 4 and IBM Plex Mono under OFL-1.1.',
         artifacts: [
           {
@@ -638,7 +638,7 @@ function buildCopy(locale: Locale): ObservatoryCopy {
       provenanceTitle: 'Kryptografische Provenienz & Reproduzierbarkeit',
       provenanceIntro:
         'Null Tracker von Drittanbietern, null externe Schrift-CDNs und null ungeprüfte Behauptungen. Prüfen Sie die rohen JSON-Messartefakte und Quell-Repositories direkt:',
-      authorLine: `Verfasst von ${AUTHOR.name} (${AUTHOR.githubHandle}, ORCID ${AUTHOR.orcid}) für ${AUTHOR.organization}.`,
+      authorLine: `Verfasst von ${AUTHOR.name} (${AUTHOR.githubHandle}, ORCID ${AUTHOR.orcid}) und ${AUTHOR.coauthorName} (${AUTHOR.coauthorGithubHandle}) für ${AUTHOR.organization}.`,
       licenseNote: 'Quellcode unter MIT-Lizenz; selbst gehostete Schriften Source Serif 4 und IBM Plex Mono unter OFL-1.1.',
       artifacts: [
         {

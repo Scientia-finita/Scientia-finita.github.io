@@ -28,6 +28,11 @@ export const AUTHOR = {
   githubUrl: 'https://github.com/zuhalsicim',
   orcid: '0009-0008-0228-3282',
   orcidUrl: 'https://orcid.org/0009-0008-0228-3282',
+  coauthorName: 'Yücel Numan Karadavut',
+  coauthorGithubHandle: '@nubabanu',
+  coauthorGithubUrl: 'https://github.com/nubabanu',
+  zenodoDoi: '10.5281/zenodo.24733979',
+  zenodoUrl: 'https://doi.org/10.5281/zenodo.24733979',
   organization: 'Scientia Finita',
 } as const;
 

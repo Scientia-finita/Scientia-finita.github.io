@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733979.svg)](https://doi.org/10.5281/zenodo.24733979)
 
-**Author:** [Zuhal Karadavut](https://zuhalsicimkaradavut.com) (`@zuhalsicim`, [ORCID 0009-0008-0228-3282](https://orcid.org/0009-0008-0228-3282))  
+**Authors:** [Zuhal Karadavut](https://zuhalsicimkaradavut.com) (`@zuhalsicim`, [ORCID 0009-0008-0228-3282](https://orcid.org/0009-0008-0228-3282)) & [Yücel Numan Karadavut](https://github.com/nubabanu) (`@nubabanu`)  
 **Organization:** [Scientia Finita](https://github.com/Scientia-finita) · **Archival DOI:** [`10.5281/zenodo.24733979`](https://doi.org/10.5281/zenodo.24733979)
 
 Flagship bilingual (`EN` / `DE`) interactive WebGPU observatory and 8-page executable LaTeX monograph for **Scientia Finita**: constructive physics, machine-checked Lean 4 proofs (`55` constructive theorems across `7` modules, `0` `sorry`, `0` `Classical.choice`), and honest numerical and statistical computation without synthetic infinities.

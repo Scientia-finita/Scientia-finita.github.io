@@ -35,13 +35,13 @@
   urlcolor=cobalt,
   citecolor=cobalt,
   pdftitle={Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation Without Synthetic Infinities},
-  pdfauthor={Zuhal Karadavut}
+  pdfauthor={Zuhal Karadavut and Yucel Numan Karadavut}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\texttt{Scientia Finita} $\cdot$ Constructive Physics Monograph}
-\fancyhead[R]{\footnotesize Zuhal Karadavut}
+\fancyhead[R]{\footnotesize Z.\ Karadavut \& Y.\ N.\ Karadavut}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -51,12 +51,15 @@
 
 \title{\vspace{-1.15cm}\textbf{\LARGE Scientia Finita: Constructive Physics, Machine-Checked Proofs,\\[0.18em]and Honest Computation Without Synthetic Infinities}}
 \author{
-  \textbf{Zuhal Karadavut}\\[0.18em]
-  \small Scientia Finita $\cdot$ ORCID: \href{https://orcid.org/0009-0008-0228-3282}{0009-0008-0228-3282} $\cdot$
-  \href{https://zuhalsicimkaradavut.com}{zuhalsicimkaradavut.com} $\cdot$
-  \href{https://github.com/Scientia-finita}{github.com/Scientia-finita}
+  \textbf{Zuhal Karadavut}\\[0.12em]
+  \footnotesize ORCID: \href{https://orcid.org/0009-0008-0228-3282}{0009-0008-0228-3282}\\[-0.06em]
+  \footnotesize \href{https://zuhalsicimkaradavut.com}{zuhalsicimkaradavut.com}
+  \and
+  \textbf{Y\"ucel Numan Karadavut}\\[0.12em]
+  \footnotesize Scientia Finita\\[-0.06em]
+  \footnotesize \href{https://github.com/nubabanu}{github.com/nubabanu}
 }
-\date{\vspace{-0.3cm}\footnotesize December 2026 $\cdot$ Version 1.0.0 $\cdot$ DOI: \href{https://doi.org/10.5281/zenodo.24733980}{\texttt{10.5281/zenodo.24733980}}}
+\date{\vspace{-0.32cm}\footnotesize December 2026 $\cdot$ \href{https://github.com/Scientia-finita}{github.com/Scientia-finita} $\cdot$ DOI: \href{https://doi.org/10.5281/zenodo.24733980}{\texttt{10.5281/zenodo.24733980}}}
 
 \begin{document}
 \maketitle
@@ -72,7 +75,7 @@ Every real thermometer, silicon register, deformable mirror, and benchmark datas
 
 When we write a differential equation on paper, it costs nothing to write $\lim_{\Delta x \to 0}$ or to treat temperature $T \in \mathbb{R}$ as an infinite stream of digits. When we move that equation onto a processor, three quiet substitutions happen at once: space and time become discrete grids, real numbers become finite-bit words, and experimental verification becomes a finite count of test cases. Ignoring those substitutions does not make software closer to nature; it merely hides where information is being thrown away.
 
-I built \emph{Scientia Finita} around a single rule of intellectual honesty: \emph{no number without proof, and no hidden infinity}. If a physical law conserves particles or energy, the discrete algorithm should conserve particles or energy bit for bit, not merely up to an uncontrolled drift. If floating-point rounding creates a dead-zone around ambient room temperature, we should prove the exact width of that dead-zone and shift coordinates so all mantissa bits serve the physical perturbation. If a learned surrogate is calibrated only on thin walls between $1\text{ mm}$ and $3\text{ mm}$, a runtime safety gate should refuse to guess on an $8\text{ mm}$ wall and hand control back to an exact physical solver.
+We built \emph{Scientia Finita} around a single rule of intellectual honesty: \emph{no number without proof, and no hidden infinity}. If a physical law conserves particles or energy, the discrete algorithm should conserve particles or energy bit for bit, not merely up to an uncontrolled drift. If floating-point rounding creates a dead-zone around ambient room temperature, we should prove the exact width of that dead-zone and shift coordinates so all mantissa bits serve the physical perturbation. If a learned surrogate is calibrated only on thin walls between $1\text{ mm}$ and $3\text{ mm}$, a runtime safety gate should refuse to guess on an $8\text{ mm}$ wall and hand control back to an exact physical solver.
 
 \subsection{The Constructive Proof Kernel (\texorpdfstring{\texttt{Scientia-finita/proofs}}{Scientia-finita/proofs})}
 

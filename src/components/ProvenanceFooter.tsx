@@ -85,6 +85,14 @@ export function ProvenanceFooter({ monograph, footer }: ProvenanceFooterProps) {
               ORCID {AUTHOR.orcid}
             </a>{' '}
             ·{' '}
+            <a href={AUTHOR.coauthorGithubUrl} target="_blank" rel="noreferrer">
+              github.com/nubabanu
+            </a>{' '}
+            ·{' '}
+            <a href={AUTHOR.zenodoUrl} target="_blank" rel="noreferrer">
+              DOI {AUTHOR.zenodoDoi}
+            </a>{' '}
+            ·{' '}
             <a href={REPOS.org} target="_blank" rel="noreferrer">
               GitHub ({AUTHOR.organization})
             </a>
