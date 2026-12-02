@@ -36,13 +36,20 @@ function colorDiverging(val: number, scale: number): readonly [number, number, n
   ];
 }
 
+function createInitialWhisperSimulation(): ShiftedWhisperSimulation {
+  const s = new ShiftedWhisperSimulation(96, 96);
+  s.dropRipple(0.5, 0.5, WHISPER_DELTA_K);
+  return s;
+}
+
 export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
   const simRef = useRef<ShiftedWhisperSimulation | null>(null);
-  if (simRef.current === null) {
-    const s = new ShiftedWhisperSimulation(96, 96);
-    s.dropRipple(0.5, 0.5, WHISPER_DELTA_K);
-    simRef.current = s;
-  }
+  const getSim = useCallback((): ShiftedWhisperSimulation => {
+    if (simRef.current === null) {
+      simRef.current = createInitialWhisperSimulation();
+    }
+    return simRef.current;
+  }, []);
 
   const gpuRunnerRef = useRef<GpuWhisperRunner | null>(null);
   const naiveCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -52,23 +59,24 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
   const draggingRef = useRef<boolean>(false);
 
   const [amplitude, setAmplitude] = useState<AmplitudePreset>(0.00001);
-  const [telemetry, setTelemetry] = useState<WhisperTelemetry>(() => simRef.current!.telemetry());
+  const [telemetry, setTelemetry] = useState<WhisperTelemetry>(() =>
+    createInitialWhisperSimulation().telemetry(),
+  );
 
   useEffect(() => {
-    const sim = simRef.current;
-    if (!sim) return;
+    const sim = getSim();
     if (engine.backend === 'webgpu' && engine.device && engine.whisperPipeline) {
       gpuRunnerRef.current = new GpuWhisperRunner(engine.device, engine.whisperPipeline, sim.width, sim.height);
     } else {
       gpuRunnerRef.current = null;
     }
-  }, [engine]);
+  }, [engine, getSim]);
 
   const drawPanels = useCallback((currentAmp: number) => {
-    const sim = simRef.current;
+    const sim = getSim();
     const cNaive = naiveCanvasRef.current;
     const cShift = shiftedCanvasRef.current;
-    if (!sim || !cNaive || !cShift) return;
+    if (!cNaive || !cShift) return;
 
     const ctxN = cNaive.getContext('2d');
     const ctxS = cShift.getContext('2d');
@@ -111,8 +119,7 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
 
     const loop = () => {
       if (cancelled) return;
-      const sim = simRef.current;
-      if (!sim) return;
+      const sim = getSim();
 
       const gpu = gpuRunnerRef.current;
       if (gpu) {
@@ -146,11 +153,10 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [amplitude, drawPanels]);
+  }, [amplitude, drawPanels, getSim]);
 
   const injectAtPointer = (e: PointerEvent<HTMLCanvasElement>) => {
-    const sim = simRef.current;
-    if (!sim) return;
+    const sim = getSim();
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
@@ -160,14 +166,12 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
   };
 
   const handleSelectAmplitude = (nextAmp: AmplitudePreset) => {
-    const sim = simRef.current;
+    const sim = getSim();
     setAmplitude(nextAmp);
-    if (sim) {
-      sim.reset();
-      sim.dropRipple(0.5, 0.5, nextAmp);
-      setTelemetry(sim.telemetry());
-      drawPanels(nextAmp);
-    }
+    sim.reset();
+    sim.dropRipple(0.5, 0.5, nextAmp);
+    setTelemetry(sim.telemetry());
+    drawPanels(nextAmp);
   };
 
   const lostPct = (100 - telemetry.naiveSurvivingPct).toFixed(1);
@@ -221,7 +225,7 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
               type="button"
               className="btn btn-primary"
               onClick={() => {
-                simRef.current?.dropRipple(0.35 + Math.random() * 0.3, 0.35 + Math.random() * 0.3, amplitude);
+                getSim().dropRipple(0.35 + Math.random() * 0.3, 0.35 + Math.random() * 0.3, amplitude);
               }}
             >
               {copy.dropCenterBtn}
@@ -230,11 +234,10 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
               type="button"
               className="btn"
               onClick={() => {
-                simRef.current?.reset();
-                if (simRef.current) {
-                  setTelemetry(simRef.current.telemetry());
-                  drawPanels(amplitude);
-                }
+                const sim = getSim();
+                sim.reset();
+                setTelemetry(sim.telemetry());
+                drawPanels(amplitude);
               }}
             >
               {copy.resetFieldBtn}

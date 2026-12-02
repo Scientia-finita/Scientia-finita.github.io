@@ -26,35 +26,37 @@ function formatDec(n: number, digits: number, locale: Locale): string {
 
 export function PerfumeLab({ locale, copy, engine }: PerfumeLabProps) {
   const simRef = useRef<HppGasSimulation | null>(null);
-  if (simRef.current === null) {
-    simRef.current = new HppGasSimulation();
-  }
+  const getSim = useCallback((): HppGasSimulation => {
+    if (simRef.current === null) {
+      simRef.current = new HppGasSimulation();
+    }
+    return simRef.current;
+  }, []);
 
   const gpuRunnerRef = useRef<GpuHppRunner | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageDataRef = useRef<ImageData | null>(null);
 
   const [running, setRunning] = useState<boolean>(false);
-  const [telemetry, setTelemetry] = useState<HppTelemetry>(() => simRef.current!.telemetry());
+  const [telemetry, setTelemetry] = useState<HppTelemetry>(() => new HppGasSimulation().telemetry());
   const [history, setHistory] = useState<readonly EntropySample[]>(() => {
-    const t0 = simRef.current!.telemetry();
+    const t0 = new HppGasSimulation().telemetry();
     return [{ step: 0, bits: t0.boltzmannBitsPerMacrocell }];
   });
 
   useEffect(() => {
-    const sim = simRef.current;
-    if (!sim) return;
+    const sim = getSim();
     if (engine.backend === 'webgpu' && engine.device && engine.hppPipeline) {
       gpuRunnerRef.current = new GpuHppRunner(engine.device, engine.hppPipeline, sim.width, sim.height);
     } else {
       gpuRunnerRef.current = null;
     }
-  }, [engine]);
+  }, [engine, getSim]);
 
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    const sim = simRef.current;
-    if (!canvas || !sim) return;
+    const sim = getSim();
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -115,8 +117,7 @@ export function PerfumeLab({ locale, copy, engine }: PerfumeLabProps) {
 
     const tick = () => {
       if (cancelled) return;
-      const sim = simRef.current;
-      if (!sim) return;
+      const sim = getSim();
 
       // Auto-pause cleanly if reversed all the way back to t = 0 so the user can inspect the exact bottle return!
       if (sim.direction === -1 && sim.stepCount <= 0) {
@@ -155,18 +156,17 @@ export function PerfumeLab({ locale, copy, engine }: PerfumeLabProps) {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [running, drawCanvas]);
+  }, [running, drawCanvas, getSim]);
 
   const handleReverse = () => {
-    const sim = simRef.current;
-    if (!sim) return;
+    const sim = getSim();
     sim.reverseTime();
     setTelemetry(sim.telemetry());
   };
 
   const handleButterfly = () => {
-    const sim = simRef.current;
-    if (!sim || sim.butterflyApplied) return;
+    const sim = getSim();
+    if (sim.butterflyApplied) return;
     sim.flipOneBit(false);
     const snap = sim.telemetry();
     setTelemetry(snap);
@@ -174,8 +174,7 @@ export function PerfumeLab({ locale, copy, engine }: PerfumeLabProps) {
   };
 
   const handleReset = () => {
-    const sim = simRef.current;
-    if (!sim) return;
+    const sim = getSim();
     setRunning(false);
     sim.reset();
     const snap = sim.telemetry();
