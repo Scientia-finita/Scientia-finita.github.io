@@ -178,7 +178,8 @@ function buildCopy(locale: Locale): ObservatoryCopy {
   if (locale === 'en') {
     return {
       meta: {
-        documentTitle: 'Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation',
+        documentTitle:
+          'Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation | Zuhal Karadavut',
         orgSubtitle: 'Constructive Physics Observatory',
       },
       nav: {
@@ -431,7 +432,8 @@ function buildCopy(locale: Locale): ObservatoryCopy {
   // German ('de') translation with 100% claim parity, idiomatic German clarity, and zero em-dashes
   return {
     meta: {
-      documentTitle: 'Scientia Finita: Konstruktive Physik, maschinengeprüfte Beweise und ehrliches Rechnen',
+      documentTitle:
+        'Scientia Finita: Konstruktive Physik, maschinengeprüfte Beweise und ehrliches Rechnen | Zuhal Karadavut',
       orgSubtitle: 'Observatorium für konstruktive Physik',
     },
     nav: {

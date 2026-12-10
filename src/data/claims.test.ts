@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -264,5 +265,93 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
     for (const token of requiredTexTokens) {
       expect(texContent).toContain(token);
     }
+  });
+});
+
+interface JsonLdAuthor {
+  readonly '@type'?: string;
+  readonly '@id'?: string;
+  readonly name?: string;
+  readonly url?: string;
+  readonly sameAs?: readonly string[];
+}
+
+interface JsonLdNode {
+  readonly '@type'?: string;
+  readonly author?: JsonLdAuthor;
+}
+
+interface JsonLdGraphDocument {
+  readonly '@context'?: string;
+  readonly '@graph'?: readonly JsonLdNode[];
+}
+
+describe('Bidirectional Entity Linking, HTML Heading Semantics, & CSP JSON-LD Hash Integrity', () => {
+  const htmlPages: readonly { readonly relPath: string; readonly locale: Locale }[] = [
+    { relPath: 'index.html', locale: 'en' },
+    { relPath: 'de/index.html', locale: 'de' },
+  ];
+
+  for (const page of htmlPages) {
+    it(`verifies title, meta author, single h1, rel="author" link, and CSP-verified JSON-LD in ${page.relPath}`, () => {
+      const html = readFileSync(resolve(projectRoot, page.relPath), 'utf8');
+
+      expect(html).not.toContain('\u2014');
+      expect(html).not.toContain('\r\n');
+
+      const expectedTitle = TRANSLATIONS[page.locale].meta.documentTitle;
+      expect(expectedTitle.endsWith(' | Zuhal Karadavut')).toBe(true);
+      expect(html).toContain(`<title>${expectedTitle}</title>`);
+      expect(html).toContain('<meta name="author" content="Zuhal Karadavut" />');
+      expect(html).toContain('<link rel="author" href="https://zuhalsicimkaradavut.com/" />');
+      expect(html).toContain('<a href="https://zuhalsicimkaradavut.com/" rel="author">Zuhal Karadavut</a>');
+
+      const h1Matches = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
+      expect(h1Matches.length).toBe(1);
+      expect(h1Matches[0]).toContain(TRANSLATIONS[page.locale].hero.title);
+
+      const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+      expect(cspMatch).not.toBeNull();
+      const cspContent = cspMatch?.[1] ?? '';
+      const scriptSrcDirective =
+        cspContent
+          .split(';')
+          .map((d) => d.trim())
+          .find((d) => d.startsWith('script-src ')) ?? '';
+      expect(scriptSrcDirective.length).toBeGreaterThan(0);
+      expect(scriptSrcDirective).not.toContain("'unsafe-inline'");
+
+      const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      expect(ldMatches.length).toBe(1);
+      const rawJsonLd = ldMatches[0]?.[1] ?? '';
+      const expectedSha256Token = `'sha256-${createHash('sha256').update(rawJsonLd, 'utf8').digest('base64')}'`;
+      expect(scriptSrcDirective).toContain(expectedSha256Token);
+
+      const parsed = JSON.parse(rawJsonLd) as JsonLdGraphDocument;
+      expect(parsed['@context']).toBe('https://schema.org');
+      const graph = parsed['@graph'] ?? [];
+      const types = graph.map((node) => node['@type']);
+      expect(types).toEqual(['WebSite', 'SoftwareApplication', 'ScholarlyArticle']);
+
+      for (const node of graph) {
+        expect(node.author).toEqual({
+          '@type': 'Person',
+          '@id': AUTHOR.personId,
+          name: AUTHOR.name,
+          url: AUTHOR.website,
+          sameAs: [AUTHOR.githubUrl, AUTHOR.orcidUrl],
+        });
+      }
+    });
+  }
+
+  it('verifies ProvenanceFooter renders an explicit rel="author" link to AUTHOR.website with AUTHOR.name', () => {
+    expect(AUTHOR.personId).toBe('https://zuhalsicimkaradavut.com/#person');
+    expect(AUTHOR.website).toBe('https://zuhalsicimkaradavut.com/');
+
+    const footerSrc = readFileSync(resolve(projectRoot, 'src/components/ProvenanceFooter.tsx'), 'utf8');
+    expect(footerSrc).toContain('href={AUTHOR.website}');
+    expect(footerSrc).toContain('rel="author"');
+    expect(footerSrc).toContain('{AUTHOR.name}');
   });
 });

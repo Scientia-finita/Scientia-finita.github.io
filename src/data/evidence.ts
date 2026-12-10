@@ -23,7 +23,8 @@ export const REPOS = {
 
 export const AUTHOR = {
   name: 'Zuhal Karadavut',
-  website: 'https://zuhalsicimkaradavut.com',
+  personId: 'https://zuhalsicimkaradavut.com/#person',
+  website: 'https://zuhalsicimkaradavut.com/',
   githubHandle: '@zuhalsicim',
   githubUrl: 'https://github.com/zuhalsicim',
   orcid: '0009-0008-0228-3282',

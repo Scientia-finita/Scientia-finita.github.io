@@ -77,8 +77,12 @@ export function ProvenanceFooter({ monograph, footer }: ProvenanceFooterProps) {
         <div className="footer-bottom">
           <div>
             <span>{footer.authorLine} </span>
-            <a href={AUTHOR.website} target="_blank" rel="noreferrer">
-              zuhalsicimkaradavut.com
+            <a href={AUTHOR.website} rel="author">
+              {AUTHOR.name}
+            </a>{' '}
+            ·{' '}
+            <a href={AUTHOR.githubUrl} target="_blank" rel="noreferrer">
+              {AUTHOR.githubHandle}
             </a>{' '}
             ·{' '}
             <a href={AUTHOR.orcidUrl} target="_blank" rel="noreferrer">
