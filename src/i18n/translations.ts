@@ -13,6 +13,7 @@ export interface ObservatoryCopy {
     readonly lightTheme: string;
     readonly darkTheme: string;
     readonly langSwitchLabel: string;
+    readonly installAppLabel: string;
   };
   readonly hero: {
     readonly eyebrow: string;
@@ -190,6 +191,7 @@ function buildCopy(locale: Locale): ObservatoryCopy {
         lightTheme: 'Paper',
         darkTheme: 'Observatory',
         langSwitchLabel: 'Switch language',
+        installAppLabel: 'Install offline app',
       },
       hero: {
         eyebrow: `${AUTHOR.organization} · By ${AUTHOR.name}`,
@@ -444,6 +446,7 @@ function buildCopy(locale: Locale): ObservatoryCopy {
       lightTheme: 'Papier',
       darkTheme: 'Observatorium',
       langSwitchLabel: 'Sprache wechseln',
+      installAppLabel: 'Offline-App installieren',
     },
     hero: {
       eyebrow: `${AUTHOR.organization} · Von ${AUTHOR.name}`,

@@ -57,6 +57,7 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
   const naiveImgRef = useRef<ImageData | null>(null);
   const shiftedImgRef = useRef<ImageData | null>(null);
   const draggingRef = useRef<boolean>(false);
+  const epochRef = useRef<number>(0);
 
   const [amplitude, setAmplitude] = useState<AmplitudePreset>(0.00001);
   const [telemetry, setTelemetry] = useState<WhisperTelemetry>(() =>
@@ -65,11 +66,16 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
 
   useEffect(() => {
     const sim = getSim();
+    gpuRunnerRef.current?.destroy();
     if (engine.backend === 'webgpu' && engine.device && engine.whisperPipeline) {
       gpuRunnerRef.current = new GpuWhisperRunner(engine.device, engine.whisperPipeline, sim.width, sim.height);
     } else {
       gpuRunnerRef.current = null;
     }
+    return () => {
+      gpuRunnerRef.current?.destroy();
+      gpuRunnerRef.current = null;
+    };
   }, [engine, getSim]);
 
   const drawPanels = useCallback((currentAmp: number) => {
@@ -124,10 +130,11 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
       const gpu = gpuRunnerRef.current;
       if (gpu) {
         if (!gpu.isBusy) {
+          const stepEpoch = epochRef.current;
           void gpu
             .stepOnGpu(sim.naiveTemp, sim.naivePrev, sim.shiftedU, sim.shiftedPrev)
             .then((res) => {
-              if (cancelled || !res) return;
+              if (cancelled || !res || epochRef.current !== stepEpoch) return;
               sim.syncFromGpu(res.naiveNext, res.shiftNext);
               drawPanels(amplitude);
               frameCounter++;
@@ -167,11 +174,16 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
 
   const handleSelectAmplitude = (nextAmp: AmplitudePreset) => {
     const sim = getSim();
+    epochRef.current += 1;
     setAmplitude(nextAmp);
     sim.reset();
     sim.dropRipple(0.5, 0.5, nextAmp);
     setTelemetry(sim.telemetry());
     drawPanels(nextAmp);
+  };
+
+  const stopDragging = () => {
+    draggingRef.current = false;
   };
 
   const lostPct = (100 - telemetry.naiveSurvivingPct).toFixed(1);
@@ -235,6 +247,7 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
               className="btn"
               onClick={() => {
                 const sim = getSim();
+                epochRef.current += 1;
                 sim.reset();
                 setTelemetry(sim.telemetry());
                 drawPanels(amplitude);
@@ -268,12 +281,10 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
               onPointerMove={(e) => {
                 if (draggingRef.current) injectAtPointer(e);
               }}
-              onPointerUp={() => {
-                draggingRef.current = false;
-              }}
-              onPointerLeave={() => {
-                draggingRef.current = false;
-              }}
+              onPointerUp={stopDragging}
+              onPointerLeave={stopDragging}
+              onPointerCancel={stopDragging}
+              onLostPointerCapture={stopDragging}
               aria-label={copy.naivePanelTitle}
             />
           </div>
@@ -296,12 +307,10 @@ export function WhisperLab({ locale, copy, engine }: WhisperLabProps) {
               onPointerMove={(e) => {
                 if (draggingRef.current) injectAtPointer(e);
               }}
-              onPointerUp={() => {
-                draggingRef.current = false;
-              }}
-              onPointerLeave={() => {
-                draggingRef.current = false;
-              }}
+              onPointerUp={stopDragging}
+              onPointerLeave={stopDragging}
+              onPointerCancel={stopDragging}
+              onLostPointerCapture={stopDragging}
               aria-label={copy.shiftedPanelTitle}
             />
           </div>

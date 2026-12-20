@@ -114,6 +114,9 @@ function fft2dShiftIntensity(re2d: Float64Array, im2d: Float64Array, size: numbe
 }
 
 export function quantizePhaseRadians(phaseRad: number, bitDepth: PhaseBitDepth): number {
+  if (!Number.isFinite(phaseRad)) {
+    return 0;
+  }
   const wrapped = phaseRad - 2 * Math.PI * Math.floor((phaseRad + Math.PI) / (2 * Math.PI));
   if (bitDepth === 64) {
     return wrapped;
@@ -129,6 +132,9 @@ export function simulateCoronagraph(
   injectPlanet: boolean = true,
   fftSize: number = 128,
 ): CoronagraphResult {
+  if (!Number.isInteger(fftSize) || fftSize < 32 || (fftSize & (fftSize - 1)) !== 0) {
+    throw new Error('fftSize must be an integer power of two >= 32 for radix-2 Fraunhofer FFT');
+  }
   const pupilRadiusPx = fftSize * 0.22; // 4.54 pixels per lambda/D focal resolution
   const center = fftSize / 2;
 

@@ -2,10 +2,11 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8f5" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-xtvJfOa5oLeWBsTCauJ3KvltpWjB3VKbIp8P74umqHU=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none';"
+      content="default-src 'self'; script-src 'self' 'sha256-xtvJfOa5oLeWBsTCauJ3KvltpWjB3VKbIp8P74umqHU=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
     <title>Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation | Zuhal Karadavut</title>
     <meta
@@ -18,7 +19,9 @@
     <meta name="citation_author_orcid" content="0009-0008-0228-3282" />
     <meta name="citation_publication_date" content="2026" />
     <meta name="citation_pdf_url" content="https://scientia-finita.github.io/paper/scientia-finita-monograph.pdf" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="author" href="https://zuhalsicimkaradavut.com/" />
     <link rel="canonical" href="https://scientia-finita.github.io/" />
     <link rel="alternate" hreflang="en" href="https://scientia-finita.github.io/" />
@@ -40,7 +43,7 @@
     <div id="root">
       <header class="masthead">
         <div class="masthead-inner">
-          <a href="/" class="brand-block">
+          <a href="./" class="brand-block">
             <span class="brand-name">Scientia Finita</span>
             <span class="brand-sub">Constructive Physics Observatory</span>
           </a>
@@ -54,7 +57,7 @@
             Every real laboratory instrument, silicon register, and benchmark dataset is finite. When equations pretend to have infinite decimal places or infinite test samples, software quietly loses energy, erases small signals, and mistakes statistical luck for truth. Here you can touch four physical systems directly in your browser and inspect every proof behind them.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/paper/scientia-finita-monograph.pdf">Read 8-Page Monograph (PDF)</a>
+            <a class="btn btn-primary" href="./paper/scientia-finita-monograph.pdf">Read 8-Page Monograph (PDF)</a>
           </div>
         </section>
         <footer id="provenance" class="provenance-footer">

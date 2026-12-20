@@ -3,8 +3,8 @@
   "description": "Interactive WebGPU research observatory, 8-page illustrated LaTeX monograph, and reproducibility archive unifying constructive Lean 4 proofs (0 sorry, 0 custom axioms), bitwise-reversible 64-bit integer cellular automata (20.05 Gsites/s, zero entropy drift over 20,000 steps), datacenter/workstation GPU precision kernels (NVIDIA L4 24GB, Tesla T4 16GB, RTX 3050), and a multi-tenant statistical + dimensional verification gate.",
   "upload_type": "software",
   "license": "MIT",
-  "version": "1.0.0",
-  "publication_date": "2026-12-01",
+  "version": "1.1.0",
+  "publication_date": "2026-12-20",
   "creators": [
     {
       "name": "Karadavut, Zuhal",

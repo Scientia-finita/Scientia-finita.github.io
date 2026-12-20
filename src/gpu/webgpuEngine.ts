@@ -15,8 +15,92 @@ export interface ComputeEngineState {
 
 let cachedEnginePromise: Promise<ComputeEngineState> | null = null;
 
+const CPU_FALLBACK_STATE: ComputeEngineState = {
+  backend: 'cpu',
+  adapterLabel: 'Deterministic TypeScript Kernel',
+  device: null,
+  hppPipeline: null,
+  whisperPipeline: null,
+  coronagraphPipeline: null,
+};
+
 export function getBackendBadgeLabel(backend: ComputeBackend): string {
   return backend === 'webgpu' ? 'WebGPU Compute Active' : 'CPU Exact Kernel Active';
+}
+
+async function assertShaderCompiledCleanly(module: GPUShaderModule, label: string): Promise<void> {
+  if (typeof module.getCompilationInfo !== 'function') {
+    return;
+  }
+  const info = await module.getCompilationInfo();
+  const errors = info.messages.filter((msg) => msg.type === 'error');
+  if (errors.length > 0) {
+    const summary = errors.map((e) => `${label}:${e.lineNum}:${e.linePos} ${e.message}`).join('; ');
+    throw new Error(`WGSL compilation error in ${summary}`);
+  }
+}
+
+export async function compileAndValidateComputePipelines(device: GPUDevice): Promise<{
+  readonly hppPipeline: GPUComputePipeline;
+  readonly whisperPipeline: GPUComputePipeline;
+  readonly coronagraphPipeline: GPUComputePipeline;
+}> {
+  const hasErrorScopes =
+    typeof device.pushErrorScope === 'function' && typeof device.popErrorScope === 'function';
+
+  if (hasErrorScopes) {
+    device.pushErrorScope('validation');
+  }
+
+  let scopePopped = false;
+  try {
+    const hppModule = device.createShaderModule({ label: 'hppGas', code: hppGasShaderCode });
+    const whisperModule = device.createShaderModule({ label: 'shiftedWave', code: shiftedWaveShaderCode });
+    const coronaModule = device.createShaderModule({ label: 'coronagraph', code: coronagraphShaderCode });
+
+    await Promise.all([
+      assertShaderCompiledCleanly(hppModule, 'hppGas'),
+      assertShaderCompiledCleanly(whisperModule, 'shiftedWave'),
+      assertShaderCompiledCleanly(coronaModule, 'coronagraph'),
+    ]);
+
+    const [hppPipeline, whisperPipeline, coronagraphPipeline] = await Promise.all([
+      device.createComputePipelineAsync({
+        label: 'hppPipeline',
+        layout: 'auto',
+        compute: { module: hppModule, entryPoint: 'main' },
+      }),
+      device.createComputePipelineAsync({
+        label: 'whisperPipeline',
+        layout: 'auto',
+        compute: { module: whisperModule, entryPoint: 'main' },
+      }),
+      device.createComputePipelineAsync({
+        label: 'coronagraphPipeline',
+        layout: 'auto',
+        compute: { module: coronaModule, entryPoint: 'main' },
+      }),
+    ]);
+
+    if (hasErrorScopes) {
+      scopePopped = true;
+      const validationErr = await device.popErrorScope();
+      if (validationErr !== null) {
+        throw new Error(`WebGPU validation error: ${validationErr.message}`);
+      }
+    }
+
+    return { hppPipeline, whisperPipeline, coronagraphPipeline };
+  } catch (err) {
+    if (hasErrorScopes && !scopePopped) {
+      try {
+        await device.popErrorScope();
+      } catch {
+        // Ignore secondary popErrorScope failures during device teardown
+      }
+    }
+    throw err;
+  }
 }
 
 export async function initComputeEngine(): Promise<ComputeEngineState> {
@@ -26,51 +110,25 @@ export async function initComputeEngine(): Promise<ComputeEngineState> {
 
   cachedEnginePromise = (async (): Promise<ComputeEngineState> => {
     if (typeof navigator === 'undefined' || !('gpu' in navigator) || !navigator.gpu) {
-      return {
-        backend: 'cpu',
-        adapterLabel: 'Deterministic TypeScript Kernel',
-        device: null,
-        hppPipeline: null,
-        whisperPipeline: null,
-        coronagraphPipeline: null,
-      };
+      return CPU_FALLBACK_STATE;
     }
 
+    let device: GPUDevice | null = null;
     try {
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) {
-        return {
-          backend: 'cpu',
-          adapterLabel: 'Deterministic TypeScript Kernel',
-          device: null,
-          hppPipeline: null,
-          whisperPipeline: null,
-          coronagraphPipeline: null,
-        };
+        return CPU_FALLBACK_STATE;
       }
 
-      const device = await adapter.requestDevice();
-      const hppModule = device.createShaderModule({ label: 'hppGas', code: hppGasShaderCode });
-      const whisperModule = device.createShaderModule({ label: 'shiftedWave', code: shiftedWaveShaderCode });
-      const coronaModule = device.createShaderModule({ label: 'coronagraph', code: coronagraphShaderCode });
+      device = await adapter.requestDevice();
+      const { hppPipeline, whisperPipeline, coronagraphPipeline } =
+        await compileAndValidateComputePipelines(device);
 
-      const [hppPipeline, whisperPipeline, coronagraphPipeline] = await Promise.all([
-        device.createComputePipelineAsync({
-          label: 'hppPipeline',
-          layout: 'auto',
-          compute: { module: hppModule, entryPoint: 'main' },
-        }),
-        device.createComputePipelineAsync({
-          label: 'whisperPipeline',
-          layout: 'auto',
-          compute: { module: whisperModule, entryPoint: 'main' },
-        }),
-        device.createComputePipelineAsync({
-          label: 'coronagraphPipeline',
-          layout: 'auto',
-          compute: { module: coronaModule, entryPoint: 'main' },
-        }),
-      ]);
+      if ('lost' in device && device.lost) {
+        void device.lost.then(() => {
+          cachedEnginePromise = null;
+        });
+      }
 
       return {
         backend: 'webgpu',
@@ -81,14 +139,14 @@ export async function initComputeEngine(): Promise<ComputeEngineState> {
         coronagraphPipeline,
       };
     } catch {
-      return {
-        backend: 'cpu',
-        adapterLabel: 'Deterministic TypeScript Kernel',
-        device: null,
-        hppPipeline: null,
-        whisperPipeline: null,
-        coronagraphPipeline: null,
-      };
+      if (device && typeof device.destroy === 'function') {
+        try {
+          device.destroy();
+        } catch {
+          // Ignore teardown errors on failed WebGPU device initialization
+        }
+      }
+      return CPU_FALLBACK_STATE;
     }
   })();
 
@@ -96,7 +154,7 @@ export async function initComputeEngine(): Promise<ComputeEngineState> {
 }
 
 /**
- * Dedicated WebGPU Margolus HPP runner with preallocated GPU storage + staging buffers.
+ * Dedicated WebGPU Margolus HPP runner with preallocated GPU storage + staging buffers and deterministic cleanup.
  */
 export class GpuHppRunner {
   private readonly device: GPUDevice;
@@ -109,6 +167,7 @@ export class GpuHppRunner {
   private readonly bindGroup: GPUBindGroup;
   private readonly uploadScratch: Uint32Array<ArrayBuffer>;
   private busy = false;
+  private destroyed = false;
 
   public constructor(device: GPUDevice, pipeline: GPUComputePipeline, width: number, height: number) {
     this.device = device;
@@ -144,8 +203,21 @@ export class GpuHppRunner {
     return this.busy;
   }
 
+  public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    try {
+      this.readBuf.unmap();
+    } catch {
+      // Buffer may not be currently mapped
+    }
+    this.paramBuf.destroy();
+    this.cellBuf.destroy();
+    this.readBuf.destroy();
+  }
+
   public async stepOnGpu(cellsIn: Uint8Array, parity: 0 | 1): Promise<Uint8Array | null> {
-    if (this.busy) return null;
+    if (this.busy || this.destroyed) return null;
     this.busy = true;
     try {
       for (let i = 0; i < cellsIn.length; i++) {
@@ -174,6 +246,9 @@ export class GpuHppRunner {
       this.device.queue.submit([encoder.finish()]);
 
       await this.readBuf.mapAsync(GPUMapMode.READ);
+      if (this.destroyed) {
+        return null;
+      }
       const mapped = new Uint32Array(this.readBuf.getMappedRange());
       const out = new Uint8Array(mapped.length);
       for (let i = 0; i < mapped.length; i++) {
@@ -208,6 +283,7 @@ export class GpuWhisperRunner {
   private readonly readShiftBuf: GPUBuffer;
   private readonly bindGroup: GPUBindGroup;
   private busy = false;
+  private destroyed = false;
 
   public constructor(device: GPUDevice, pipeline: GPUComputePipeline, width: number, height: number) {
     this.device = device;
@@ -253,13 +329,34 @@ export class GpuWhisperRunner {
     return this.busy;
   }
 
+  public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    for (const mappedBuf of [this.readNaiveBuf, this.readShiftBuf]) {
+      try {
+        mappedBuf.unmap();
+      } catch {
+        // Buffer may not be currently mapped
+      }
+    }
+    this.paramBuf.destroy();
+    this.naiveCurrBuf.destroy();
+    this.naivePrevBuf.destroy();
+    this.naiveNextBuf.destroy();
+    this.shiftCurrBuf.destroy();
+    this.shiftPrevBuf.destroy();
+    this.shiftNextBuf.destroy();
+    this.readNaiveBuf.destroy();
+    this.readShiftBuf.destroy();
+  }
+
   public async stepOnGpu(
     naiveCurr: Float32Array,
     naivePrev: Float32Array,
     shiftCurr: Float32Array,
     shiftPrev: Float32Array,
   ): Promise<{ readonly naiveNext: Float32Array; readonly shiftNext: Float32Array } | null> {
-    if (this.busy) return null;
+    if (this.busy || this.destroyed) return null;
     this.busy = true;
     try {
       const byteLen = this.width * this.height * 4;
@@ -304,11 +401,125 @@ export class GpuWhisperRunner {
       this.device.queue.submit([encoder.finish()]);
 
       await Promise.all([this.readNaiveBuf.mapAsync(GPUMapMode.READ), this.readShiftBuf.mapAsync(GPUMapMode.READ)]);
+      if (this.destroyed) {
+        return null;
+      }
       const naiveNext = new Float32Array(this.readNaiveBuf.getMappedRange()).slice();
       const shiftNext = new Float32Array(this.readShiftBuf.getMappedRange()).slice();
       this.readNaiveBuf.unmap();
       this.readShiftBuf.unmap();
       return { naiveNext, shiftNext };
+    } catch {
+      return null;
+    } finally {
+      this.busy = false;
+    }
+  }
+}
+
+/**
+ * Dedicated WebGPU Fraunhofer Coronagraph runner with deterministic buffer lifecycle cleanup.
+ */
+export class GpuCoronagraphRunner {
+  private readonly device: GPUDevice;
+  private readonly pipeline: GPUComputePipeline;
+  private readonly size: number;
+  private readonly paramBuf: GPUBuffer;
+  private readonly pupilReBuf: GPUBuffer;
+  private readonly pupilImBuf: GPUBuffer;
+  private readonly focalOutBuf: GPUBuffer;
+  private readonly readBuf: GPUBuffer;
+  private readonly bindGroup: GPUBindGroup;
+  private busy = false;
+  private destroyed = false;
+
+  public constructor(device: GPUDevice, pipeline: GPUComputePipeline, size: number) {
+    this.device = device;
+    this.pipeline = pipeline;
+    this.size = size;
+    const byteLen = size * size * 4;
+
+    this.paramBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.pupilReBuf = device.createBuffer({ size: byteLen, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.pupilImBuf = device.createBuffer({ size: byteLen, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.focalOutBuf = device.createBuffer({ size: byteLen, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+    this.readBuf = device.createBuffer({ size: byteLen, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+
+    this.bindGroup = device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.paramBuf } },
+        { binding: 1, resource: { buffer: this.pupilReBuf } },
+        { binding: 2, resource: { buffer: this.pupilImBuf } },
+        { binding: 3, resource: { buffer: this.focalOutBuf } },
+      ],
+    });
+  }
+
+  public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    try {
+      this.readBuf.unmap();
+    } catch {
+      // Buffer may not be currently mapped
+    }
+    this.paramBuf.destroy();
+    this.pupilReBuf.destroy();
+    this.pupilImBuf.destroy();
+    this.focalOutBuf.destroy();
+    this.readBuf.destroy();
+  }
+
+  public async evaluateFocalIntensity(
+    pupilRe: Float32Array,
+    pupilIm: Float32Array,
+    unoccultedPeak: number,
+  ): Promise<Float32Array | null> {
+    if (this.busy || this.destroyed) return null;
+    this.busy = true;
+    try {
+      const byteLen = this.size * this.size * 4;
+      const paramArr = new ArrayBuffer(16);
+      const u32 = new Uint32Array(paramArr);
+      const f32 = new Float32Array(paramArr);
+      u32[0] = this.size;
+      f32[1] = Math.fround(Math.max(unoccultedPeak, 1e-12));
+      u32[2] = 0;
+      u32[3] = 0;
+
+      this.device.queue.writeBuffer(this.paramBuf, 0, paramArr);
+      this.device.queue.writeBuffer(
+        this.pupilReBuf,
+        0,
+        pupilRe.buffer as ArrayBuffer,
+        pupilRe.byteOffset,
+        pupilRe.byteLength,
+      );
+      this.device.queue.writeBuffer(
+        this.pupilImBuf,
+        0,
+        pupilIm.buffer as ArrayBuffer,
+        pupilIm.byteOffset,
+        pupilIm.byteLength,
+      );
+
+      const encoder = this.device.createCommandEncoder();
+      const pass = encoder.beginComputePass();
+      pass.setPipeline(this.pipeline);
+      pass.setBindGroup(0, this.bindGroup);
+      const wg = Math.ceil(this.size / 8);
+      pass.dispatchWorkgroups(wg, wg, 1);
+      pass.end();
+
+      encoder.copyBufferToBuffer(this.focalOutBuf, 0, this.readBuf, 0, byteLen);
+      this.device.queue.submit([encoder.finish()]);
+
+      await this.readBuf.mapAsync(GPUMapMode.READ);
+      if (this.destroyed) return null;
+      const out = new Float32Array(this.readBuf.getMappedRange()).slice();
+      this.readBuf.unmap();
+      return out;
     } catch {
       return null;
     } finally {

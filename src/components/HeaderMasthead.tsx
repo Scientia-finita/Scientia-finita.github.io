@@ -9,6 +9,8 @@ interface HeaderMastheadProps {
   readonly copy: ObservatoryCopy;
   readonly theme: ThemeMode;
   readonly backend: ComputeBackend;
+  readonly canInstallPwa: boolean;
+  readonly onInstallPwa: () => void;
   readonly onSwitchLocale: (next: Locale) => void;
   readonly onSwitchTheme: (next: ThemeMode) => void;
 }
@@ -18,6 +20,8 @@ export function HeaderMasthead({
   copy,
   theme,
   backend,
+  canInstallPwa,
+  onInstallPwa,
   onSwitchLocale,
   onSwitchTheme,
 }: HeaderMastheadProps) {
@@ -26,7 +30,7 @@ export function HeaderMasthead({
   return (
     <header className="masthead">
       <div className="masthead-inner">
-        <a href={locale === 'de' ? '/de/' : '/'} className="brand-block">
+        <a href="./" className="brand-block">
           <span className="brand-name">Scientia Finita</span>
           <span className="brand-sub">{copy.meta.orgSubtitle}</span>
         </a>
@@ -38,6 +42,12 @@ export function HeaderMasthead({
             <a href="#monograph">{copy.nav.monograph}</a>
             <a href="#provenance">{copy.nav.provenance}</a>
           </nav>
+
+          {canInstallPwa ? (
+            <button type="button" className="btn" onClick={onInstallPwa}>
+              {copy.nav.installAppLabel}
+            </button>
+          ) : null}
 
           <div className="compute-badge" role="status" aria-live="polite">
             <span className={`compute-dot ${backend === 'webgpu' ? 'gpu' : 'cpu'}`} />

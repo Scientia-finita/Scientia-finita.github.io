@@ -270,16 +270,22 @@ export class HppGasSimulation {
    * while keeping total particle count strictly conserved at 8,258, or single-bit toggle when pureBitFlip=true.
    */
   public flipOneBit(pureBitFlip: boolean = false): void {
+    const totalCells = this.width * this.height;
+    if (totalCells < 2) return;
     this.butterfly = true;
     const centerRow = (this.height >>> 1) * this.width;
     if (pureBitFlip) {
-      const idx = centerRow + (this.width >>> 1) - 2;
+      const rawIdx = centerRow + Math.max(0, (this.width >>> 1) - 2);
+      const idx = ((rawIdx % totalCells) + totalCells) % totalCells;
       this.grid[idx] = (this.grid[idx] ?? 0) ^ 1;
       return;
     }
-    // Find an active collision boundary pair near the center so particle count stays 8,258
-    for (let offset = 0; offset < this.width * this.height - 1; offset++) {
-      const idx = (centerRow + (this.width >>> 1) - 4 + offset) % (this.width * this.height - 1);
+    // Find an active collision boundary pair near the center so particle count stays conserved
+    const span = totalCells - 1;
+    const rawStart = centerRow + (this.width >>> 1) - 4;
+    const base = ((rawStart % span) + span) % span;
+    for (let offset = 0; offset < span; offset++) {
+      const idx = (base + offset) % span;
       const a = this.grid[idx] ?? 0;
       const b = this.grid[idx + 1] ?? 0;
       if (a !== b) {

@@ -10,12 +10,21 @@ import { WhisperLab } from './components/WhisperLab';
 import type { Locale } from './data/evidence';
 import { type ComputeEngineState, initComputeEngine } from './gpu/webgpuEngine';
 import { TRANSLATIONS } from './i18n/translations';
+import { isDeSubpath, resolveLocalePath } from './utils/paths';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  readonly userChoice: Promise<{
+    readonly outcome: 'accepted' | 'dismissed';
+    readonly platform: string;
+  }>;
+}
 
 function detectInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
   const path = window.location.pathname.toLowerCase();
   const hash = window.location.hash.toLowerCase();
-  if (path === '/de' || path.startsWith('/de/') || hash === '#de' || document.documentElement.lang === 'de') {
+  if (isDeSubpath(path) || hash === '#de' || document.documentElement.lang === 'de') {
     return 'de';
   }
   return 'en';
@@ -48,8 +57,27 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(detectInitialLocale);
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [engine, setEngine] = useState<ComputeEngineState>(DEFAULT_CPU_ENGINE);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const copy = TRANSLATIONS[locale];
+
+  useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      if ('prompt' in event && typeof event.prompt === 'function') {
+        event.preventDefault();
+        setInstallPrompt(event as BeforeInstallPromptEvent);
+      }
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -96,7 +124,7 @@ export function App() {
         if (window.location.protocol === 'file:') {
           window.location.hash = next === 'de' ? '#de' : '';
         } else {
-          const targetPath = next === 'de' ? '/de/' : '/';
+          const targetPath = resolveLocalePath(next, window.location.pathname);
           if (window.location.pathname !== targetPath) {
             window.history.pushState(null, '', targetPath + window.location.hash.replace(/^#de$/i, ''));
           }
@@ -107,6 +135,19 @@ export function App() {
     }
   };
 
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setInstallPrompt(null);
+      }
+    } catch {
+      setInstallPrompt(null);
+    }
+  };
+
   return (
     <>
       <HeaderMasthead
@@ -114,6 +155,10 @@ export function App() {
         copy={copy}
         theme={theme}
         backend={engine.backend}
+        canInstallPwa={installPrompt !== null}
+        onInstallPwa={() => {
+          void handleInstallPwa();
+        }}
         onSwitchLocale={handleSwitchLocale}
         onSwitchTheme={setTheme}
       />

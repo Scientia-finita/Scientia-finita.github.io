@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { simulateCoronagraph } from './coronagraph';
+import {
+  compileAndValidateComputePipelines,
+  GpuCoronagraphRunner,
+  GpuHppRunner,
+  GpuWhisperRunner,
+} from '../gpu/webgpuEngine';
+import { quantizePhaseRadians, simulateCoronagraph } from './coronagraph';
 import { HPP_BLOCK_LUT, HPP_TARGET_PARTICLES, HppGasSimulation } from './hppGas';
-import { computeThermalPiAudit } from './rationalPi';
+import { computeThermalPiAudit, exactRationalNullspace, rat } from './rationalPi';
 import { evaluateCoolingPoint } from './scaling';
 import { ShiftedWhisperSimulation, WHISPER_DELTA_K } from './shiftedThermal';
 import {
@@ -153,5 +159,158 @@ describe('Experiment 4: Coronagraph Quantization & Exact Trinomial Statistical P
     expect(c2.rmsPhaseErrorRad).toBeGreaterThan(0.35);
     expect(c64.meanDarkZoneLog10).toBeLessThan(c2.meanDarkZoneLog10);
     expect(c64.planetSnr).toBeGreaterThan(c2.planetSnr);
+  });
+
+  it('guards non-radix-2 coronagraph sizes, non-finite phases, and out-of-range Tango counts', () => {
+    expect(quantizePhaseRadians(Number.NaN, 8)).toBe(0);
+    expect(() => simulateCoronagraph(8, true, 100)).toThrow(/power of two/i);
+
+    const clampedCi = tangoScoreConfidenceInterval(80, 80, 100);
+    expect(clampedCi[0]).toBeGreaterThanOrEqual(-1);
+    expect(clampedCi[1]).toBeLessThanOrEqual(1);
+    expect(evaluateTruthGate(Number.NaN, -5, Number.NaN, Number.NaN).verdict).toBe('hold');
+  });
+});
+
+describe('Regression Audit: t=0 Multi-Cycle HppGas Reversal, Rational Rank, & WebGPU Validation', () => {
+  it('maintains exact 0-bit error across multi-cycle t=0 roundtrips, negative steps, and tiny-grid perturbations', () => {
+    const sim = new HppGasSimulation(256, 128, HPP_TARGET_PARTICLES);
+
+    // Cycle 1: 0 -> 24 -> 0 -> restore forward (+t) at t=0 -> 19 -> 0
+    for (let i = 0; i < 24; i++) sim.advanceCpuStep();
+    sim.reverseTime();
+    for (let i = 0; i < 24; i++) sim.advanceCpuStep();
+    expect(sim.stepCount).toBe(0);
+    expect(sim.telemetry().hammingFromInitial).toBe(0);
+
+    // Restore forward readiness at t = 0 and run a second odd-length roundtrip
+    sim.reverseTime();
+    expect(sim.direction).toBe(1);
+    expect(sim.parityForNextStep).toBe(0);
+    for (let i = 0; i < 19; i++) sim.advanceCpuStep();
+    sim.reverseTime();
+    for (let i = 0; i < 19; i++) sim.advanceCpuStep();
+    expect(sim.stepCount).toBe(0);
+    expect(sim.telemetry().hammingFromInitial).toBe(0);
+    expect(sim.telemetry().vacuumParticles).toBe(0);
+
+    // Reverse directly from t = 0 into negative steps (0 -> -11 -> 0)
+    sim.reverseTime();
+    sim.reverseTime(); // back to dir = -1 from previous end-of-cycle state, or test fresh instance:
+    const fresh = new HppGasSimulation(32, 16, 120);
+    fresh.reverseTime();
+    for (let i = 0; i < 11; i++) fresh.advanceCpuStep();
+    expect(fresh.stepCount).toBe(-11);
+    fresh.reverseTime();
+    for (let i = 0; i < 11; i++) fresh.advanceCpuStep();
+    expect(fresh.stepCount).toBe(0);
+    expect(fresh.telemetry().hammingFromInitial).toBe(0);
+
+    // Small 4x4 grid flipOneBit never produces negative modulo out-of-bounds indices
+    const tiny = new HppGasSimulation(4, 4, 4);
+    tiny.flipOneBit(false);
+    expect(tiny.telemetry().totalParticles).toBe(4);
+  });
+
+  it('guards ShiftedWhisperSimulation against NaN/Inf ripples and exactRationalNullspace against ragged/fractional inputs', () => {
+    const whisper = new ShiftedWhisperSimulation(32, 32);
+    whisper.dropRipple(Number.NaN, 0.5, WHISPER_DELTA_K, 3.0);
+    whisper.dropRipple(0.5, 0.5, WHISPER_DELTA_K, -1.0);
+    expect(whisper.telemetry().shiftedNonZeroSites).toBe(0);
+
+    expect(() => rat(1.5, 1)).toThrow(/safe integer/i);
+    expect(() => exactRationalNullspace([[1, 2], [3]])).toThrow(/Inconsistent row length/i);
+
+    // Rank-deficient 3x4 matrix with rank 2 -> nullspace dimension 2
+    const rref = exactRationalNullspace([
+      [1, 2, 0, -1],
+      [2, 4, 0, -2],
+      [0, 0, 1, 3],
+    ]);
+    expect(rref.rank).toBe(2);
+    expect(rref.nullspaceBasis.length).toBe(2);
+  });
+
+  it('checks getCompilationInfo() errors, popErrorScope() validation errors, and destroys GPU buffers cleanly', async () => {
+    (globalThis as unknown as { GPUBufferUsage: Record<string, number> }).GPUBufferUsage = {
+      MAP_READ: 1,
+      COPY_DST: 8,
+      COPY_SRC: 4,
+      UNIFORM: 64,
+      STORAGE: 128,
+    };
+
+    const makeMockDevice = (opts: { compileError?: boolean; validationError?: boolean }) => {
+      let destroyedBuffers = 0;
+      let unmappedBuffers = 0;
+      let scopesPushed = 0;
+      let scopesPopped = 0;
+      const device = {
+        pushErrorScope: () => {
+          scopesPushed++;
+        },
+        popErrorScope: () => {
+          scopesPopped++;
+          return Promise.resolve(
+            opts.validationError ? ({ message: 'binding layout mismatch' } as GPUError) : null,
+          );
+        },
+        createShaderModule: () =>
+          ({
+            getCompilationInfo: () =>
+              Promise.resolve({
+                messages: opts.compileError
+                  ? [{ type: 'error', lineNum: 12, linePos: 4, message: 'invalid WGSL token' }]
+                  : [],
+              }),
+          }) as unknown as GPUShaderModule,
+        createComputePipelineAsync: () =>
+          Promise.resolve({
+            getBindGroupLayout: () => ({}) as GPUBindGroupLayout,
+          } as unknown as GPUComputePipeline),
+        createBuffer: () =>
+          ({
+            destroy: () => {
+              destroyedBuffers++;
+            },
+            unmap: () => {
+              unmappedBuffers++;
+            },
+          }) as unknown as GPUBuffer,
+        createBindGroup: () => ({}) as GPUBindGroup,
+        queue: {
+          writeBuffer: () => {},
+          submit: () => {},
+        },
+      } as unknown as GPUDevice;
+      return {
+        device,
+        counts: () => ({ destroyedBuffers, unmappedBuffers, scopesPushed, scopesPopped }),
+      };
+    };
+
+    const badShader = makeMockDevice({ compileError: true });
+    await expect(compileAndValidateComputePipelines(badShader.device)).rejects.toThrow(
+      /WGSL compilation error/i,
+    );
+    expect(badShader.counts().scopesPushed).toBe(1);
+    expect(badShader.counts().scopesPopped).toBe(1);
+
+    const badValidation = makeMockDevice({ validationError: true });
+    await expect(compileAndValidateComputePipelines(badValidation.device)).rejects.toThrow(
+      /WebGPU validation error/i,
+    );
+
+    const good = makeMockDevice({});
+    const pipelines = await compileAndValidateComputePipelines(good.device);
+    const hppRunner = new GpuHppRunner(good.device, pipelines.hppPipeline, 32, 16);
+    const whisperRunner = new GpuWhisperRunner(good.device, pipelines.whisperPipeline, 32, 32);
+    const coronaRunner = new GpuCoronagraphRunner(good.device, pipelines.coronagraphPipeline, 32);
+
+    hppRunner.destroy();
+    whisperRunner.destroy();
+    coronaRunner.destroy();
+    // 3 (HPP) + 9 (Whisper) + 5 (Coronagraph) = 17 GPU buffers destroyed deterministically
+    expect(good.counts().destroyedBuffers).toBe(17);
   });
 });

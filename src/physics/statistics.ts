@@ -125,7 +125,15 @@ export function tangoScoreConfidenceInterval(
   total: number,
   zCrit: number = Z_95_TWO_SIDED,
 ): readonly [number, number] {
-  if (total <= 0) return [-1, 1];
+  if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(gained) || !Number.isFinite(lost)) {
+    return [-1, 1];
+  }
+  const nSafe = Math.max(1, Math.round(total));
+  const gClamped = Math.max(0, Math.min(nSafe, Math.round(gained)));
+  const lClamped = Math.max(0, Math.min(nSafe - gClamped, Math.round(lost)));
+  gained = gClamped;
+  lost = lClamped;
+  total = nSafe;
 
   // Lower bound: solve S(delta) = +zCrit (since S(delta) is strictly decreasing in delta)
   let loA = -0.9999999;
@@ -186,15 +194,19 @@ export function evaluateTruthGate(
   invariantFailures: number = 0,
   maxAllowedLoss: number = DEFAULT_MAX_ALLOWED_LOSS,
 ): GateEvaluation {
-  const n = Math.max(1, Math.round(sampleSizeN));
-  const tangoCi = tangoScoreConfidenceInterval(gained, lost, n);
+  const n = Number.isFinite(sampleSizeN) ? Math.max(1, Math.round(sampleSizeN)) : 1;
+  const gSafe = Number.isFinite(gained) ? Math.max(0, Math.min(n, Math.round(gained))) : 0;
+  const lSafe = Number.isFinite(lost) ? Math.max(0, Math.min(n - gSafe, Math.round(lost))) : 0;
+  const invSafe = Number.isFinite(invariantFailures) ? Math.max(0, Math.round(invariantFailures)) : 1;
+  const maxLossSafe = Number.isFinite(maxAllowedLoss) ? maxAllowedLoss : DEFAULT_MAX_ALLOWED_LOSS;
+  const tangoCi = tangoScoreConfidenceInterval(gSafe, lSafe, n);
   const detectionPower = exactSpiderTrinomialPower(n);
-  const netLossFraction = (lost - gained) / n;
+  const netLossFraction = (lSafe - gSafe) / n;
 
   let verdict: GateVerdict;
-  if (invariantFailures > 0 || tangoCi[0] > 0) {
+  if (invSafe > 0 || tangoCi[0] > 0) {
     verdict = 'hold';
-  } else if (tangoCi[1] <= maxAllowedLoss) {
+  } else if (tangoCi[1] <= maxLossSafe) {
     verdict = 'ship';
   } else {
     verdict = 'cannot_tell';
@@ -202,9 +214,9 @@ export function evaluateTruthGate(
 
   return {
     sampleSizeN: n,
-    gained,
-    lost,
-    invariantFailures,
+    gained: gSafe,
+    lost: lSafe,
+    invariantFailures: invSafe,
     netLossFraction,
     tangoCi,
     detectionPower,

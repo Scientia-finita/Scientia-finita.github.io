@@ -1,6 +1,6 @@
 {
   "name": "scientia-finita-observatory",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Interactive WebGPU Observatory and Constructive Physics Monograph for Scientia Finita by Zuhal Karadavut",
@@ -16,7 +16,7 @@
     "lint": "eslint src --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build && node scripts/inject-sw-assets.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

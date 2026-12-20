@@ -1,5 +1,6 @@
 import { AUTHOR, REPOS } from '../data/evidence';
 import type { ObservatoryCopy } from '../i18n/translations';
+import { resolvePublicAsset } from '../utils/paths';
 
 interface ProvenanceFooterProps {
   readonly monograph: ObservatoryCopy['monograph'];
@@ -7,6 +8,7 @@ interface ProvenanceFooterProps {
 }
 
 export function ProvenanceFooter({ monograph, footer }: ProvenanceFooterProps) {
+  const paperHref = resolvePublicAsset('paper/scientia-finita-monograph.pdf');
   return (
     <>
       <section id="monograph" className="experiment-section">
@@ -23,7 +25,7 @@ export function ProvenanceFooter({ monograph, footer }: ProvenanceFooterProps) {
           <div className="toolbar-group">
             <a
               className="btn btn-primary"
-              href="/paper/scientia-finita-monograph.pdf"
+              href={paperHref}
               target="_blank"
               rel="noreferrer"
             >
@@ -63,7 +65,13 @@ export function ProvenanceFooter({ monograph, footer }: ProvenanceFooterProps) {
               <span style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>{art.hardware}</span>
               <div className="hash-line">SHA-256: {art.sha256}</div>
               <div className="toolbar-group">
-                <a className="mono" style={{ fontSize: '0.74rem' }} href={art.jsonUrl} target="_blank" rel="noreferrer">
+                <a
+                  className="mono"
+                  style={{ fontSize: '0.74rem' }}
+                  href={resolvePublicAsset(art.jsonUrl)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   JSON Artifact ↗
                 </a>
                 <a className="mono" style={{ fontSize: '0.74rem' }} href={art.repoUrl} target="_blank" rel="noreferrer">

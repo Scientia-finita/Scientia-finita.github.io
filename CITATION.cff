@@ -13,9 +13,9 @@ authors:
 repository-code: "https://github.com/Scientia-finita/Scientia-finita.github.io"
 url: "https://scientia-finita.github.io"
 license: "MIT"
-version: "1.0.0"
+version: "1.1.0"
 doi: "10.5281/zenodo.24733980"
-date-released: "2026-12-01"
+date-released: "2026-12-20"
 keywords:
   - constructive-physics
   - reversible-cellular-automata

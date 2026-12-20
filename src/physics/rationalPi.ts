@@ -24,6 +24,12 @@ function gcdBig(a: bigint, b: bigint): bigint {
 }
 
 export function rat(num: bigint | number, den: bigint | number = 1n): BigRat {
+  if (typeof num === 'number' && !Number.isSafeInteger(num)) {
+    throw new Error('Numerator must be a safe integer or bigint in exact rational arithmetic');
+  }
+  if (typeof den === 'number' && !Number.isSafeInteger(den)) {
+    throw new Error('Denominator must be a safe integer or bigint in exact rational arithmetic');
+  }
   const n = typeof num === 'number' ? BigInt(num) : num;
   const d = typeof den === 'number' ? BigInt(den) : den;
   if (d === 0n) {
@@ -64,6 +70,7 @@ export function ratFormat(a: BigRat): string {
 }
 
 export interface RationalRrefResult {
+  readonly rank: number;
   readonly rref: readonly (readonly BigRat[])[];
   readonly pivotCols: readonly number[];
   readonly freeCols: readonly number[];
@@ -73,6 +80,11 @@ export interface RationalRrefResult {
 export function exactRationalNullspace(intMatrix: readonly (readonly number[])[]): RationalRrefResult {
   const rows = intMatrix.length;
   const cols = intMatrix[0]?.length ?? 0;
+  for (const row of intMatrix) {
+    if (row.length !== cols) {
+      throw new Error('Inconsistent row length in rational dimensional matrix');
+    }
+  }
 
   const mat: BigRat[][] = intMatrix.map((row) => row.map((v) => rat(v, 1)));
   const pivotCols: number[] = [];
@@ -141,6 +153,7 @@ export function exactRationalNullspace(intMatrix: readonly (readonly number[])[]
   });
 
   return {
+    rank: pivotCols.length,
     rref: mat,
     pivotCols,
     freeCols,

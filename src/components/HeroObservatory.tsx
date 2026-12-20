@@ -1,10 +1,12 @@
 import type { ObservatoryCopy } from '../i18n/translations';
+import { resolvePublicAsset } from '../utils/paths';
 
 interface HeroObservatoryProps {
   readonly copy: ObservatoryCopy['hero'];
 }
 
 export function HeroObservatory({ copy }: HeroObservatoryProps) {
+  const paperHref = resolvePublicAsset('paper/scientia-finita-monograph.pdf');
   return (
     <section className="hero-section">
       <p className="eyebrow">{copy.eyebrow}</p>
@@ -17,7 +19,7 @@ export function HeroObservatory({ copy }: HeroObservatoryProps) {
       </div>
 
       <div className="hero-actions">
-        <a className="btn btn-primary" href="/paper/scientia-finita-monograph.pdf" target="_blank" rel="noreferrer">
+        <a className="btn btn-primary" href={paperHref} target="_blank" rel="noreferrer">
           {copy.readPaperCta}
         </a>
         <a className="btn" href="#exp-perfume">

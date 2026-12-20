@@ -63,8 +63,19 @@ export class ShiftedWhisperSimulation {
    * Drops a smooth thermal-acoustic Gaussian ripple centered at normalized coordinates (nx, ny) in [0, 1]^2.
    */
   public dropRipple(nx: number, ny: number, amplitudeK: number = WHISPER_DELTA_K, radiusCells: number = 3.2): void {
-    const cx = Math.max(2, Math.min(this.width - 3, Math.round(nx * (this.width - 1))));
-    const cy = Math.max(2, Math.min(this.height - 3, Math.round(ny * (this.height - 1))));
+    if (
+      !Number.isFinite(nx) ||
+      !Number.isFinite(ny) ||
+      !Number.isFinite(amplitudeK) ||
+      !Number.isFinite(radiusCells) ||
+      radiusCells <= 0
+    ) {
+      return;
+    }
+    const clampedNx = Math.max(0, Math.min(1, nx));
+    const clampedNy = Math.max(0, Math.min(1, ny));
+    const cx = Math.max(2, Math.min(this.width - 3, Math.round(clampedNx * (this.width - 1))));
+    const cy = Math.max(2, Math.min(this.height - 3, Math.round(clampedNy * (this.height - 1))));
     const inv2Sigma2 = 1 / (2 * radiusCells * radiusCells);
     const rBound = Math.ceil(radiusCells * 3);
 
@@ -148,8 +159,11 @@ export class ShiftedWhisperSimulation {
           this.nextRef64[idx] = rc + alpha64 * (rl + rr + ru + rd - 4 * rc);
         }
       }
+      this.naivePrev.set(this.naiveTemp);
       this.naiveTemp.set(this.nextNaive);
+      this.shiftedPrev.set(this.shiftedU);
       this.shiftedU.set(this.nextShifted);
+      this.refPrev64.set(this.refU64);
       this.refU64.set(this.nextRef64);
       this.stepCount++;
       return;
