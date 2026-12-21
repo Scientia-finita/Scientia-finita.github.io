@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import { useState } from 'react';
 import type { Locale } from '../data/evidence';
 import { FEATURED_THEOREMS, PROOF_MODULES, type ProofModuleId } from '../data/theorems';

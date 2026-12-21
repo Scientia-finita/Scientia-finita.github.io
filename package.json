@@ -1,11 +1,11 @@
 {
   "name": "scientia-finita-observatory",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Interactive WebGPU Observatory and Constructive Physics Monograph for Scientia Finita by Zuhal Karadavut",
   "author": "Zuhal Karadavut <https://zuhalsicimkaradavut.com>",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/Scientia-finita/Scientia-finita.github.io.git"

@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import coronagraphShaderCode from './coronagraph.wgsl?raw';
 import hppGasShaderCode from './hppGas.wgsl?raw';
 import shiftedWaveShaderCode from './shiftedWave.wgsl?raw';

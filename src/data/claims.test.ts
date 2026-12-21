@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -147,17 +150,20 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
     expect(Number(l4Raw.payload.stencil_1024.shifted_fp32_speedup_over_fp64.toFixed(2))).toBe(
       EVIDENCE_REGISTRY.l4Stencil1kSpeedup.numericValue,
     );
-    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.median_us.toFixed(2))).toBe(
-      EVIDENCE_REGISTRY.l4Int470bUs.numericValue,
+    expect(Number(l4Raw.payload.stencil_4096.shifted_fp32_gsites_per_sec.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Stencil4kGsites.numericValue,
     );
-    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.effective_bw_gb_s.toFixed(2))).toBe(
-      EVIDENCE_REGISTRY.l4Int470bBw.numericValue,
+    expect(Number(l4Raw.payload.stencil_4096.shifted_fp32_speedup_over_fp64.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4Stencil4kSpeedup.numericValue,
     );
-    expect(Number(l4Raw.payload.int4_vs_fp16_gemv_roofline[2].int4_fused_tinygemm.speedup_over_fp16_mm.toFixed(2))).toBe(
-      EVIDENCE_REGISTRY.l4Int470bSpeedup.numericValue,
+    expect(Number(l4Raw.payload.implicit_cg_1024.defect_correction_speedup_over_fp64.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.l4CgSpeedup.numericValue,
     );
-    expect(Number(t4Raw.payload.int4_vs_fp16_gemv_roofline[2].fp16_cublas_mm.effective_bw_gb_s.toFixed(2))).toBe(
-      EVIDENCE_REGISTRY.t4Fp1670bBw.numericValue,
+    expect(Number(t4Raw.payload.stencil_1024.shifted_fp32_gsites_per_sec.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.t4Stencil1kGsites.numericValue,
+    );
+    expect(Number(t4Raw.payload.stencil_1024.shifted_fp32_speedup_over_fp64.toFixed(2))).toBe(
+      EVIDENCE_REGISTRY.t4Stencil1kSpeedup.numericValue,
     );
     expect(Number(t4Raw.payload.implicit_cg_1024.defect_correction_speedup_over_fp64.toFixed(2))).toBe(
       EVIDENCE_REGISTRY.t4CgSpeedup.numericValue,
@@ -251,10 +257,11 @@ describe('Epistemic Discipline: No Number Without Proof & Bilingual Parity', () 
       '1.90x',
       '149.63',
       '284.33',
-      '497.15',
-      '251.14',
-      '3.69x',
-      '257.19',
+      '8.33',
+      '2.47x',
+      '1.75',
+      '2.37e-11',
+      '1.76x',
       '1,034',
       '85',
       '33',

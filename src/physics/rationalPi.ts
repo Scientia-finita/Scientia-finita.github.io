@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * Exact Rational (Q) Arithmetic and Gauss-Jordan RREF Nullspace Basis.
  * Derives dimensionless Buckingham Pi groups (Fourier, Biot, Theta) with 0 floating-point rounding error.

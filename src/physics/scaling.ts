@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * Slab Cooling Scaling Explorer & CertifiedPredictor Safety Gate ("Double the Thickness, Four Times the Wait").
  * Compares Exact Robin-Fourier Physics, Naive Dimensional Fit (calibrated inside 1..3 mm),

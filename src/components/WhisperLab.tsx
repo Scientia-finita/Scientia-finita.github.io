@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '../data/evidence';
 import { type ComputeEngineState, GpuWhisperRunner } from '../gpu/webgpuEngine';

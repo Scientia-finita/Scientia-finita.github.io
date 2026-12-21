@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * Finite-Bit Coronagraph Pupil Phase Mask Quantizer & 2D Fraunhofer Diffraction ("Hiding a Star").
  * Quantizes continuous vortex + dark-hole phase masks into {64, 8, 4, 2}-bit discrete steps

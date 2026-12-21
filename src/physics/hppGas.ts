@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * Exact 2D Reversible Margolus HPP Block Cellular Automaton ("Perfume in a Room").
  * Zero floating-point operations in state evolution; exact involution and particle conservation.

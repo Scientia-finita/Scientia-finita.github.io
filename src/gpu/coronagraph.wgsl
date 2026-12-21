@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 // Finite-Bit Coronagraph Direct Fraunhofer Focal-Plane Diffraction Shader.
 // Evaluates log10 normalized focal intensity for B-bit quantized pupil phase masks.
 

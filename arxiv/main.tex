@@ -60,7 +60,7 @@
   \footnotesize Scientia Finita\\[-0.06em]
   \footnotesize \href{https://github.com/nubabanu}{github.com/nubabanu}
 }
-\date{\vspace{-0.32cm}\footnotesize December 2026 $\cdot$ \href{https://github.com/Scientia-finita}{github.com/Scientia-finita} $\cdot$ DOI: \href{https://doi.org/10.5281/zenodo.24733980}{\texttt{10.5281/zenodo.24733980}}}
+\date{\vspace{-0.32cm}\footnotesize December 2026 $\cdot$ \href{https://github.com/Scientia-finita}{github.com/Scientia-finita} $\cdot$ DOI: \href{https://doi.org/10.5281/zenodo.24733979}{\texttt{10.5281/zenodo.24733979}}}
 
 \begin{document}
 \maketitle
@@ -69,7 +69,7 @@
 
 \begin{abstract}
 \noindent
-Numerical simulations, quantized neural operators, and empirical model evaluations run on finite-bit hardware and finite sample sizes, yet their governing derivations routinely assume exact real arithmetic and asymptotic sample limits. In practice, IEEE-754 \texttt{float32} state variables silently round away sub-ulp perturbations around ambient offsets, learned surrogates extrapolate unphysically outside training domains, and underpowered paired evaluations miss real regressions. We present \emph{Scientia Finita}, an open-source mathematical-software and verification suite pairing 55 constructive theorems in \texttt{Lean 4 v4.36.0} (\texttt{0 sorry}, \texttt{0 Classical.choice}) with reproducible Rust, CUDA, Python, and WebGPU implementations: (1) 64-bit SWAR cellular automata (\texttt{182.11 Gcells/s}) and bitwise-reversible 2D Margolus lattice gases demonstrating zero-bit-loss microscopic time reversal alongside coarse-grained Boltzmann entropy growth; (2) shifted-coordinate stencils and mixed-precision iterative-refinement Conjugate Gradient across NVIDIA Turing (\texttt{T4 16GB}), Ampere (\texttt{RTX 3050}), and Ada (\texttt{L4 24GB}) GPUs (\texttt{2.37e-11} relative error; \texttt{251.14 GB/s}, \texttt{3.69x} fused \texttt{int4} GEMV on a \texttt{28,672 x 8,192} Llama-70B projection); (3) exact rational ($\mathbb{Q}$) Gauss-Jordan Buckingham-$\Pi$ scaling (\texttt{0.035\%} vs.\ \texttt{263.3\%} out-of-domain error); and (4) runtime safety fallbacks paired with exact trinomial McNemar power and Tango score confidence intervals.
+Numerical simulations, quantized neural operators, and empirical model evaluations run on finite-bit hardware and finite sample sizes, yet their governing derivations routinely assume exact real arithmetic and asymptotic sample limits. In practice, IEEE-754 \texttt{float32} state variables silently round away sub-ulp perturbations around ambient offsets, learned surrogates extrapolate unphysically outside training domains, and underpowered paired evaluations miss real regressions. We present \emph{Scientia Finita}, an open-source mathematical-software and verification suite pairing 55 constructive theorems in \texttt{Lean 4 v4.36.0} (\texttt{0 sorry}, \texttt{0 Classical.choice}) with reproducible Rust, CUDA, Python, and WebGPU implementations: (1) 64-bit SWAR cellular automata (\texttt{182.11 Gcells/s}) and bitwise-reversible 2D Margolus lattice gases demonstrating zero-bit-loss microscopic time reversal alongside coarse-grained Boltzmann entropy growth; (2) shifted-coordinate stencils and mixed-precision iterative-refinement Conjugate Gradient across NVIDIA Turing (\texttt{T4 16GB}), Ampere (\texttt{RTX 3050}), and Ada (\texttt{L4 24GB}) GPUs (\texttt{8.33 Gsites/s}, \texttt{2.47x} inside Ada \texttt{48 MB} L2 vs.\ \texttt{1.75 Gsites/s} at \texttt{4096 x 4096} in GDDR6 DRAM; \texttt{2.37e-11} relative error in 1-sweep mixed-precision CG); (3) exact rational ($\mathbb{Q}$) Gauss-Jordan Buckingham-$\Pi$ scaling (\texttt{0.035\%} vs.\ \texttt{263.3\%} out-of-domain error); and (4) runtime safety fallbacks paired with exact trinomial McNemar power and Tango score confidence intervals.
 \end{abstract}
 
 \section{Why Finite Computation Demands Constructive Physics}
@@ -267,27 +267,27 @@ Linear heat and wave stencils $\partial_t T = \alpha \nabla^2 T$ depend only on 
   \node[font=\scriptsize\bfseries,text=amber] at (4.68,2.58) {$+10\,\mu\text{K}$ snaps to $288.0$};
   \node[font=\scriptsize,text=slate] at (4.10,0.38) {Dead-zone $\pm 1/65{,}536\text{ K}$ ($\pm 15.26\,\mu\text{K}$): \textbf{100.0\%} naive loss};
 
-  % Right panel: 3-GPU throughput & Llama-70B INT4 roofline
+  % Right panel: 3-GPU shifted-stencil & mixed-precision Krylov CG speedups
   \begin{scope}[shift={(8.60,0)}]
     \fill[panelbg] (0,0) rectangle (8.20,3.45);
     \draw[rulecol,line width=0.6pt] (0,0) rectangle (8.20,3.45);
-    \node[anchor=north west,font=\footnotesize\bfseries,text=ink] at (0.22,3.30) {(b) Measured GPU Speedups Over Baseline};
+    \node[anchor=north west,font=\footnotesize\bfseries,text=ink] at (0.22,3.30) {(b) Shifted \texttt{fp32} \& Mixed-Precision CG Speedups};
 
-    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,2.55) {L4 24GB \texttt{int4} (70B)};
-    \fill[cobalt] (3.15,2.40) rectangle (6.95,2.70);
-    \node[anchor=west,font=\scriptsize\bfseries,text=cobalt] at (7.02,2.55) {3.69x};
+    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,2.55) {L4 $1024^2$ \texttt{fp32} L2};
+    \fill[emerald] (3.15,2.40) rectangle (6.65,2.70);
+    \node[anchor=west,font=\scriptsize\bfseries,text=emerald] at (6.72,2.55) {2.47x};
 
-    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,1.95) {RTX 3050 \texttt{int4} (7B)};
-    \fill[cobalt!78] (3.15,1.80) rectangle (6.36,2.10);
-    \node[anchor=west,font=\scriptsize\bfseries,text=cobalt] at (6.43,1.95) {3.12x};
+    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,1.95) {L4 $4096^2$ \texttt{fp32} DRAM};
+    \fill[emerald!78] (3.15,1.80) rectangle (5.96,2.10);
+    \node[anchor=west,font=\scriptsize\bfseries,text=emerald] at (6.03,1.95) {1.98x};
 
-    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,1.35) {L4 $1024^2$ \texttt{fp32} L2};
-    \fill[emerald] (3.15,1.20) rectangle (5.69,1.50);
-    \node[anchor=west,font=\scriptsize\bfseries,text=emerald] at (5.76,1.35) {2.47x};
+    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,1.35) {RTX 3050 $1024^2$ \texttt{fp32}};
+    \fill[cobalt] (3.15,1.20) rectangle (5.84,1.50);
+    \node[anchor=west,font=\scriptsize\bfseries,text=cobalt] at (5.91,1.35) {1.90x};
 
-    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,0.75) {RTX 3050 \texttt{fp32}};
-    \fill[emerald!78] (3.15,0.60) rectangle (5.11,0.90);
-    \node[anchor=west,font=\scriptsize\bfseries,text=emerald] at (5.18,0.75) {1.90x};
+    \node[anchor=west,font=\scriptsize,text=ink] at (0.22,0.75) {T4 $1024^2$ 1-Sweep CG};
+    \fill[cobalt!78] (3.15,0.60) rectangle (5.64,0.90);
+    \node[anchor=west,font=\scriptsize\bfseries,text=cobalt] at (5.71,0.75) {1.76x};
     \draw[ink,line width=0.65pt] (3.15,0.45) -- (3.15,2.84);
   \end{scope}
 \end{tikzpicture}%
@@ -297,7 +297,7 @@ Linear heat and wave stencils $\partial_t T = \alpha \nabla^2 T$ depend only on 
 \label{fig:deadzone}
 \end{figure}
 
-Table~\ref{tab:gpu-precision} reports the baseline run on an NVIDIA GeForce RTX 3050 Laptop GPU (\texttt{sm\_86}, CUDA \textbf{13.0}) over a $\mathbf{1024 \times 1024}$ thermal grid evolved for \textbf{200} steps: shifted \texttt{float32} achieves \textbf{1e-6} relative $L_2$ error while running \textbf{1.90x} faster (\textbf{149.63 ms} vs.\ \textbf{284.33 ms}). Extending the identical benchmark to datacenter NVIDIA L4 (\textbf{24 GB} Ada \texttt{sm\_89}, \textbf{48 MB} L2 cache) and Tesla T4 (\textbf{16 GB} Turing \texttt{sm\_75}) confirms the architectural law across three GPU generations (Table~\ref{tab:gpu-arch}): shifted \texttt{float32} hits \textbf{8.33~Gsites/s} (\textbf{2.47x} over \texttt{fp64}) inside L4's L2 cache, 1-sweep mixed-precision Conjugate Gradient reaches \textbf{2.37e-11} relative error (\textbf{1.76x} speedup on T4), and cold-L2 fused \texttt{int4} \texttt{tinygemm} executes the $\mathbf{28{,}672 \times 8{,}192}$ Llama-\textbf{70}B FFN gate in \textbf{497.15}~$\mu$s (\textbf{251.14 GB/s}, \textbf{3.69x} faster than \texttt{fp16} cuBLAS on L4; \textbf{257.19 GB/s} \texttt{fp16} on T4).
+Table~\ref{tab:gpu-precision} reports the baseline run on an NVIDIA GeForce RTX 3050 Laptop GPU (\texttt{sm\_86}, CUDA \textbf{13.0}) over a $\mathbf{1024 \times 1024}$ thermal grid evolved for \textbf{200} steps: shifted \texttt{float32} achieves \textbf{1e-6} relative $L_2$ error while running \textbf{1.90x} faster (\textbf{149.63 ms} vs.\ \textbf{284.33 ms}). Extending the identical benchmark to datacenter NVIDIA L4 (\textbf{24 GB} Ada \texttt{sm\_89}, \textbf{48 MB} L2 cache) and Tesla T4 (\textbf{16 GB} Turing \texttt{sm\_75}, \textbf{4 MB} L2 cache) confirms the memory-hierarchy law across three GPU generations (Table~\ref{tab:gpu-arch}): shifted \texttt{float32} hits \textbf{8.33~Gsites/s} (\textbf{2.47x} over \texttt{fp64}) at $1024^2$ inside L4's L2 cache vs.\ \textbf{1.75~Gsites/s} (\textbf{1.98x}) at $4096^2$ in GDDR6 DRAM, while 1-sweep mixed-precision Conjugate Gradient defect correction contracts implicit Helmholtz error to \textbf{2.37e-11} (\textbf{1.34x} on L4; \textbf{2.38e-11} at \textbf{1.76x} speedup on T4).
 
 \begin{table}[H]
 \centering
@@ -324,11 +324,11 @@ Shifted \texttt{float32} & $u = T - 288\text{ K} \in \text{binary32}$ & \textbf{
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
-\textbf{GPU Tier} & \textbf{VRAM / L2} & \textbf{$1024^2$ Shifted \texttt{fp32}} & \textbf{1-Sweep CG Err} & \textbf{70B / 7B Latency} & \textbf{Effective BW} \\
+\textbf{GPU Tier} & \textbf{VRAM / L2} & \textbf{$1024^2$ Shifted \texttt{fp32}} & \textbf{$4096^2$ DRAM \texttt{fp32}} & \textbf{1-Sweep CG Err} & \textbf{CG Speedup} \\
 \midrule
-NVIDIA L4 (\texttt{sm\_89}) & 24 GB / 48 MB & \textbf{8.33 Gsites/s} (2.47x) & \textbf{2.37e-11} (1.34x) & \textbf{497.15 $\mu$s} (70B \texttt{int4}) & \textbf{251.14 GB/s} (\textbf{3.69x}) \\
-Tesla T4 (\texttt{sm\_75}) & 16 GB / 4 MB & 1.61 Gsites/s (1.84x) & 2.38e-11 (\textbf{1.76x}) & 1,826.8 $\mu$s (70B \texttt{fp16}) & \textbf{257.19 GB/s} (80.4\%) \\
-RTX 3050 (\texttt{sm\_86}) & 4 GB / 1.5 MB & 2.06 Gsites/s (1.90x) & 1.40e-10 ($512^2$) & 88.06 $\mu$s (7B \texttt{int4}) & 101.40 GB/s (3.12x) \\
+NVIDIA L4 (\texttt{sm\_89}) & 24 GB / 48 MB & \textbf{8.33 Gsites/s} (\textbf{2.47x}) & \textbf{1.75 Gsites/s} (1.98x) & \textbf{2.37e-11} ($1024^2$) & 1.34x vs \texttt{fp64} \\
+Tesla T4 (\texttt{sm\_75}) & 16 GB / 4 MB & 1.61 Gsites/s (1.84x) & 1.76 Gsites/s (2.00x) & 2.38e-11 ($1024^2$) & \textbf{1.76x} vs \texttt{fp64} \\
+RTX 3050 (\texttt{sm\_86}) & 4 GB / 1.5 MB & 2.06 Gsites/s (\textbf{1.90x}) & N/A ($4\text{ GB}$ cap) & 1.40e-10 ($512^2$) & 1.67x vs \texttt{fp64} \\
 \bottomrule
 \end{tabular}%
 }
@@ -523,7 +523,7 @@ Zero-loss certified model & \textbf{668} & 4 / 6 & \textbf{80.0\%} & $[-1.42\%,\
 
 \section{Conclusion and Reproducibility}
 
-Constructive physics is neither an austerity measure nor a philosophical detour: it makes computation faster, cleaner, and trustworthy. Bitwise reversible automata run at \textbf{182.11~Gcells/s} (1D SWAR) and \textbf{15.76~Gsites/s} (2D \texttt{HppGas}) while conserving particles exactly and erasing \textbf{0.0} bits. Shifted \texttt{float32} resolves micro-kelvin waves at \textbf{288 K} with \textbf{1e-6} accuracy at \textbf{1.90x} the speed of \texttt{float64}, while cold-L2 \texttt{int4} reaches \textbf{251.14~GB/s} (\textbf{3.69x}) on datacenter NVIDIA L4 GPUs. Exact rational ($\mathbb{Q}$) dimensional analysis keeps thick-wall scaling under \textbf{<1\%} error while \texttt{Certified\allowbreak Predictor} guarantees \textbf{0} untrusted escapes. And exact trinomial power plus Tango intervals replace wishful small-sample benchmarks with honest three-way decisions.
+Constructive physics is neither an austerity measure nor a philosophical detour: it makes computation faster, cleaner, and trustworthy. Bitwise reversible automata run at \textbf{182.11~Gcells/s} (1D SWAR) and \textbf{15.76~Gsites/s} (2D \texttt{HppGas}) while conserving particles exactly and erasing \textbf{0.0} bits. Shifted \texttt{float32} resolves micro-kelvin waves at \textbf{288 K} with \textbf{1e-6} accuracy at \textbf{1.90x} to \textbf{2.47x} the speed of \texttt{float64}, while 1-sweep mixed-precision Conjugate Gradient reaches \textbf{2.37e-11} relative error across datacenter NVIDIA L4 and Tesla T4 GPUs. Exact rational ($\mathbb{Q}$) dimensional analysis keeps thick-wall scaling under \textbf{<1\%} error while \texttt{Certified\allowbreak Predictor} guarantees \textbf{0} untrusted escapes. And exact trinomial power plus Tango intervals replace wishful small-sample benchmarks with honest three-way decisions.
 
 All interactive WebGPU simulations, bilingual English/German texts, unit tests, and SHA-256 hardware artifacts accompanying this monograph are openly archived under the \texttt{Scientia Finita} organization at \url{https://github.com/Scientia-finita}.
 
@@ -573,7 +573,7 @@ Table~\ref{tab:provenance} binds every empirical benchmark reported in this mono
  & $1024 \times 1024$ thermal grid at $288\text{ K}$ & \texttt{04d15b6d4b3ec8288e01b7b7414942a3} \\
 \addlinespace[0.2em]
 \texttt{Scientia-finita/physics} & Datacenter NVIDIA L4 24GB (\texttt{sm\_89}) \& T4 16GB (\texttt{sm\_75}) & \texttt{78e94ab0f6371d623fc3db0aea61daee} \\
- & $4096^2$ stencils, $1024^2$ CG, $28{,}672\times 8{,}192$ \texttt{int4} & \texttt{8859f676b6f33cddf9d8eee4a85afa10} \\
+ & $1024^2$ L2 \& $4096^2$ DRAM stencils, $1024^2$ mixed-precision CG & \texttt{8859f676b6f33cddf9d8eee4a85afa10} \\
 \addlinespace[0.2em]
 \texttt{Scientia-finita/gate} & Rational $\mathbb{Q}$ RREF, Tango score CI, & \texttt{b98704a2be5e731d698ed37a254dde8d} \\
 \texttt{Scientia-finita/proofs} & \texttt{Lean 4 v4.36.0} (55 theorems, 0 \texttt{sorry}) & \texttt{819d4727b2d6e173a179af24a1ba61eb} \\

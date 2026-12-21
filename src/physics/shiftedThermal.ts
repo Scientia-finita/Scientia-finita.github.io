@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * IEEE-754 binary32 Stagnation vs Constructive Shifted float32 ("A Whisper in Warm Air").
  * Every float32 operation uses Math.fround() on CPU to match GPU f32 bit-for-bit.

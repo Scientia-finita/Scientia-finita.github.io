@@ -11,8 +11,20 @@ updates:
       - dependency-name: typescript
         versions: [">= 6.1.0"]
     groups:
-      frontend:
-        patterns: ["*"]
+      vite-vitest:
+        patterns:
+          - "vite*"
+          - "@vitejs/*"
+          - "vitest*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "typescript-eslint"
+      react:
+        patterns:
+          - "react*"
+          - "@types/react*"
   - package-ecosystem: github-actions
     directory: /
     schedule:

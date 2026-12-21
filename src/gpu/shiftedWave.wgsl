@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 // Side-by-Side IEEE-754 binary32 Thermal-Acoustic Stencil at 288 K vs Shifted Origin (u = T - 288 K).
 // Sub-half-ulp whispers (1e-5 K < 1/65536 K) stagnate identically in naive_curr while propagating cleanly in shifted_curr.
 

@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * Exact Unconditional Trinomial McNemar Power & Tango (1998) Score Confidence Intervals
  * ("Flipping a Coin in the Dark" / Scientia-finita/gate).

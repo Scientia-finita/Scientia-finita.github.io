@@ -1,10 +1,10 @@
 {
   "title": "Scientia Finita: Constructive Physics, Machine-Checked Proofs, and Honest Computation Without Synthetic Infinities",
-  "description": "Interactive WebGPU research observatory, 8-page illustrated LaTeX monograph, and reproducibility archive unifying constructive Lean 4 proofs (0 sorry, 0 custom axioms), bitwise-reversible 64-bit integer cellular automata (20.05 Gsites/s, zero entropy drift over 20,000 steps), datacenter/workstation GPU precision kernels (NVIDIA L4 24GB, Tesla T4 16GB, RTX 3050), and a multi-tenant statistical + dimensional verification gate.",
+  "description": "Bilingual interactive WebGPU research observatory, 8-page illustrated LaTeX monograph, and reproducibility archive unifying 55 constructive Lean 4.36.0 proofs (0 sorry, 0 Classical.choice), bitwise-reversible 64-bit SWAR cellular automata and HPP lattice gases (182.11 Gcells/s, 15.76 Gsites/s, zero microscopic bit loss), multi-generation GPU shifted-precision stencils and mixed-precision Krylov defect correction (NVIDIA L4 24GB, Tesla T4 16GB, RTX 3050), and exact rational Buckingham-Pi + trinomial statistical power verification gates.",
   "upload_type": "software",
-  "license": "MIT",
-  "version": "1.1.0",
-  "publication_date": "2026-12-20",
+  "license": "Apache-2.0",
+  "version": "1.2.0",
+  "publication_date": "2026-12-21",
   "creators": [
     {
       "name": "Karadavut, Zuhal",
@@ -24,6 +24,11 @@
     "WebGPU"
   ],
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24733979",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
     {
       "identifier": "https://scientia-finita.github.io",
       "relation": "isIdenticalTo",

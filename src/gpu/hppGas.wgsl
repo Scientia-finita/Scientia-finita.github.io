@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 // Exact 2D Margolus HPP Block Cellular Automaton Compute Shader (0 floats).
 // Each thread updates one disjoint 2x2 toroidal block at parity shift in {0, 1}.
 

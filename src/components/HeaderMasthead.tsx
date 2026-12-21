@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Locale } from '../data/evidence';
 import { type ComputeBackend, getBackendBadgeLabel } from '../gpu/webgpuEngine';
 import type { ObservatoryCopy } from '../i18n/translations';

@@ -1,3 +1,6 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
+
 import { AUTHOR, REPOS } from '../data/evidence';
 import type { ObservatoryCopy } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/paths';
